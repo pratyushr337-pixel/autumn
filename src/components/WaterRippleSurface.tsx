@@ -30,7 +30,7 @@ export function WaterRippleSurface({
     const parent = canvas?.parentElement;
     if (!canvas || !parent) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
     const prefersReducedMotion = window.matchMedia(
@@ -40,24 +40,24 @@ export function WaterRippleSurface({
 
     if (prefersReducedMotion) return;
 
-    const offscreen = document.createElement('canvas');
-    const offCtx = offscreen.getContext('2d');
-    if (!offCtx) return;
-
-    let simW = 120;
-    let simH = 90;
+    let simW = isCoarsePointer ? 56 : 110;
+    let simH = isCoarsePointer ? 40 : 80;
     let xAspectCorrection = 1;
     let buf1 = new Float32Array(simW * simH);
     let buf2 = new Float32Array(simW * simH);
-    let imgData = offCtx.createImageData(simW, simH);
+    let imgData = ctx.createImageData(simW, simH);
 
-    const damping = 0.968;
+    const damping = isCoarsePointer ? 0.946 : 0.968;
+    const stopThreshold = isCoarsePointer ? 0.42 : 0.22;
+    const frameIntervalMs = isCoarsePointer ? 32 : 0;
     const [rBase, gBase, bBase] = parseHexRgb(accentColor);
 
     let rafId = 0;
     let lastNormX = -1;
     let lastNormY = -1;
     let lastMoveTime = 0;
+    let lastDropTime = 0;
+    let lastFrameTime = 0;
     let hasEnergy = false;
     let isIntersecting = true;
     let cachedRect: DOMRect = parent.getBoundingClientRect();
@@ -70,35 +70,45 @@ export function WaterRippleSurface({
     const configureBuffers = (rect: DOMRect) => {
       cachedRect = rect;
       const aspect = rect.height > 0 ? rect.width / rect.height : 1;
-      const targetMax = isCoarsePointer ? 96 : rect.width > 420 ? 220 : 130;
+      const targetMax = isCoarsePointer
+        ? rect.width > 420
+          ? 72
+          : 48
+        : rect.width > 420
+        ? 180
+        : 112;
 
       if (aspect >= 1) {
         if (rect.height < 80) {
-          simH = Math.max(30, Math.round(rect.height * (isCoarsePointer ? 0.55 : 0.85)));
+          simH = Math.max(20, Math.round(rect.height * (isCoarsePointer ? 0.4 : 0.72)));
           const idealW = Math.round(simH * aspect);
-          const maxW = isCoarsePointer ? 180 : 340;
-          simW = Math.max(64, Math.min(maxW, idealW));
+          const maxW = isCoarsePointer ? 110 : 280;
+          simW = Math.max(44, Math.min(maxW, idealW));
           xAspectCorrection = idealW > maxW ? idealW / maxW : 1;
         } else {
-          simW = Math.max(64, Math.min(targetMax, Math.round(rect.width * (isCoarsePointer ? 0.24 : 0.34))));
-          simH = Math.max(44, Math.round(simW / aspect));
+          simW = Math.max(
+            44,
+            Math.min(targetMax, Math.round(rect.width * (isCoarsePointer ? 0.16 : 0.3)))
+          );
+          simH = Math.max(30, Math.round(simW / aspect));
           xAspectCorrection = 1;
         }
       } else {
-        simH = Math.max(64, Math.min(targetMax, Math.round(rect.height * (isCoarsePointer ? 0.24 : 0.34))));
-        simW = Math.max(44, Math.round(simH * aspect));
+        simH = Math.max(
+          44,
+          Math.min(targetMax, Math.round(rect.height * (isCoarsePointer ? 0.16 : 0.3)))
+        );
+        simW = Math.max(30, Math.round(simH * aspect));
         xAspectCorrection = 1;
       }
 
-      offscreen.width = simW;
-      offscreen.height = simH;
+      // Size canvas directly to simulation grid so GPU handles upscaling smoothly at zero CPU cost
+      canvas.width = simW;
+      canvas.height = simH;
       buf1 = new Float32Array(simW * simH);
       buf2 = new Float32Array(simW * simH);
-      imgData = offCtx.createImageData(simW, simH);
-
-      const dpr = isCoarsePointer ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      imgData = ctx.createImageData(simW, simH);
+      hasEnergy = false;
     };
 
     configureBuffers(cachedRect);
@@ -146,16 +156,22 @@ export function WaterRippleSurface({
       startLoop();
     };
 
-    const step = () => {
+    const step = (now: number) => {
       if (!isIntersecting || document.hidden) {
         rafId = 0;
         return;
       }
 
+      if (frameIntervalMs > 0 && now - lastFrameTime < frameIntervalMs) {
+        rafId = requestAnimationFrame(step);
+        return;
+      }
+      lastFrameTime = now;
+
       const pixels = imgData.data;
       let maxAbs = 0;
-      const gain = subtle ? 1.25 : 1.6;
-      const maxAlpha = subtle ? 155 : 195;
+      const gain = subtle ? 1.25 : 1.55;
+      const maxAlpha = subtle ? 145 : 185;
 
       for (let y = 1; y < simH - 1; y++) {
         const row = y * simW;
@@ -177,13 +193,13 @@ export function WaterRippleSurface({
           const slopeX = buf1[i - 1] - buf1[i + 1];
           const slopeY = buf1[i - simW] - buf1[i + simW];
           const highlight = Math.max(0, slopeX * 0.7 + slopeY * 0.85);
-          const crest = Math.min(255, Math.floor(highlight * gain));
+          const crest = Math.min(255, (highlight * gain) | 0);
 
           const pIdx = i * 4;
-          if (crest > 1) {
-            pixels[pIdx] = Math.min(255, rBase + Math.floor(crest * 0.25));
-            pixels[pIdx + 1] = Math.min(255, gBase + Math.floor(crest * 0.32));
-            pixels[pIdx + 2] = Math.min(255, bBase + Math.floor(crest * 0.28));
+          if (crest > 2) {
+            pixels[pIdx] = Math.min(255, rBase + ((crest * 0.25) | 0));
+            pixels[pIdx + 1] = Math.min(255, gBase + ((crest * 0.32) | 0));
+            pixels[pIdx + 2] = Math.min(255, bBase + ((crest * 0.28) | 0));
             pixels[pIdx + 3] = Math.min(maxAlpha, crest);
           } else {
             pixels[pIdx] = 0;
@@ -198,18 +214,14 @@ export function WaterRippleSurface({
       buf1 = buf2;
       buf2 = tmp;
 
-      offCtx.putImageData(imgData, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+      ctx.putImageData(imgData, 0, 0);
 
-      if (maxAbs > 0.22) {
+      if (maxAbs > stopThreshold) {
         rafId = requestAnimationFrame(step);
       } else {
         hasEnergy = false;
         rafId = 0;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, simW, simH);
       }
     };
 
@@ -248,11 +260,8 @@ export function WaterRippleSurface({
       }
     };
 
-    const handleScroll = () => {
-      if (isIntersecting) refreshRect();
-    };
-
     const handlePointerEnter = (e: PointerEvent) => {
+      if (isCoarsePointer || e.pointerType !== 'mouse') return;
       const rect = refreshRect();
       if (rect.width === 0 || rect.height === 0) return;
       const nx = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
@@ -264,7 +273,10 @@ export function WaterRippleSurface({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = cachedRect;
+      const now = performance.now();
+      if (isCoarsePointer && now - lastDropTime < 70) return;
+
+      const rect = isCoarsePointer ? refreshRect() : cachedRect;
       if (rect.width === 0 || rect.height === 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
@@ -273,18 +285,23 @@ export function WaterRippleSurface({
       const dist =
         lastNormX < 0 ? 0.05 : Math.hypot(nx - lastNormX, ny - lastNormY);
 
-      if (dist > 0.015) {
+      if (dist > (isCoarsePointer ? 0.035 : 0.015)) {
         const base = subtle ? 105 : 130;
-        const cap = subtle ? 210 : 260;
-        dropRipple(nx, ny, 4, Math.min(cap, base + dist * 750));
+        const cap = subtle ? 210 : 255;
+        dropRipple(
+          nx,
+          ny,
+          isCoarsePointer ? 3 : 4,
+          Math.min(cap, base + dist * 700)
+        );
         lastNormX = nx;
         lastNormY = ny;
-        lastMoveTime = performance.now();
+        lastMoveTime = now;
+        lastDropTime = now;
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     parent.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     parent.addEventListener('pointermove', handlePointerMove, { passive: true });
 
@@ -310,7 +327,6 @@ export function WaterRippleSurface({
       observer.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('scroll', handleScroll, { capture: true });
       parent.removeEventListener('pointerenter', handlePointerEnter);
       parent.removeEventListener('pointermove', handlePointerMove);
     };
@@ -320,7 +336,7 @@ export function WaterRippleSurface({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 z-[5] h-full w-full opacity-95 mix-blend-screen ${className}`}
+      className={`pointer-events-none absolute inset-0 z-[5] h-full w-full opacity-90 md:opacity-95 md:mix-blend-screen ${className}`}
     />
   );
 }

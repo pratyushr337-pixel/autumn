@@ -29,7 +29,6 @@ export function InteractiveBackground({
     let viewportH = window.innerHeight;
     let isHovering = false;
     let lastTouchTime = 0;
-    let lastDrawTime = 0;
     let rafId = 0;
     let tick = 0;
     let isDisposed = false;
@@ -59,40 +58,74 @@ export function InteractiveBackground({
       targetY = 0.45;
     };
 
+    const applyLayers = (x: number, y: number, animateMask: boolean) => {
+      const offsetX = x - 0.5;
+      const offsetY = y - 0.5;
+
+      if (waveLayerRef.current) {
+        const tx = prefersReducedMotion || isCoarsePointer ? 0 : offsetX * -28;
+        const ty = prefersReducedMotion || isCoarsePointer ? 0 : offsetY * -22;
+        const rot = prefersReducedMotion || isCoarsePointer ? 0 : offsetX * 1.6;
+        waveLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.08) rotate(${rot}deg)`;
+      }
+
+      if (matrixLayerRef.current) {
+        const tx = prefersReducedMotion || isCoarsePointer ? 0 : offsetX * 34;
+        const ty = prefersReducedMotion || isCoarsePointer ? 0 : offsetY * 26;
+        const rot = prefersReducedMotion || isCoarsePointer ? 0 : offsetY * -1.4;
+        matrixLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.1) rotate(${rot}deg)`;
+      }
+
+      if (highlightLayerRef.current) {
+        if (!animateMask) {
+          highlightLayerRef.current.style.display = 'none';
+        } else {
+          const pctX = (x * 100).toFixed(2);
+          const pctY = (y * 100).toFixed(2);
+          const tx = offsetX * -16;
+          const ty = offsetY * -12;
+          highlightLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.06)`;
+          const mask = `radial-gradient(460px circle at ${pctX}% ${pctY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0) 76%)`;
+          highlightLayerRef.current.style.maskImage = mask;
+          highlightLayerRef.current.style.webkitMaskImage = mask;
+        }
+      }
+
+      if (glowLayerRef.current) {
+        const gx = x * viewportW - 540;
+        const gy = y * viewportH - 540;
+        glowLayerRef.current.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+      }
+    };
+
+    if (isCoarsePointer || prefersReducedMotion) {
+      applyLayers(0.5, 0.38, false);
+      window.addEventListener('resize', handleResize, { passive: true });
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
+    }
+
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
 
-    const animate = (now: number) => {
+    const animate = () => {
       if (isDisposed) return;
       if (document.hidden) {
         rafId = 0;
         return;
       }
 
-      const recentlyTouched = now - lastTouchTime < 2400;
+      tick += 0.009;
 
-      // On mobile when idle, run at ~30fps to preserve battery while keeping ambient motion alive
-      if (isCoarsePointer && !recentlyTouched && now - lastDrawTime < 33) {
-        rafId = requestAnimationFrame(animate);
-        return;
-      }
-      lastDrawTime = now;
-
-      tick += prefersReducedMotion ? 0.004 : 0.009;
-
-      if (!isHovering && !recentlyTouched && !prefersReducedMotion) {
+      if (!isHovering && performance.now() - lastTouchTime > 2400) {
         targetX = 0.5 + Math.sin(tick * 0.85) * 0.16;
         targetY = 0.42 + Math.cos(tick * 0.65) * 0.11;
       }
 
-      const ease = prefersReducedMotion
-        ? 0.05
-        : recentlyTouched && isCoarsePointer
-        ? 0.18
-        : 0.095;
-      currentX += (targetX - currentX) * ease;
-      currentY += (targetY - currentY) * ease;
+      currentX += (targetX - currentX) * 0.095;
+      currentY += (targetY - currentY) * 0.095;
 
       if (
         Math.abs(currentX - lastAppliedX) >= 0.0005 ||
@@ -100,42 +133,7 @@ export function InteractiveBackground({
       ) {
         lastAppliedX = currentX;
         lastAppliedY = currentY;
-
-        const offsetX = currentX - 0.5;
-        const offsetY = currentY - 0.5;
-
-        if (waveLayerRef.current) {
-          const tx = prefersReducedMotion ? 0 : offsetX * (isCoarsePointer ? -22 : -28);
-          const ty = prefersReducedMotion ? 0 : offsetY * (isCoarsePointer ? -18 : -22);
-          const rot = prefersReducedMotion ? 0 : offsetX * 1.6;
-          waveLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.08) rotate(${rot}deg)`;
-        }
-
-        if (matrixLayerRef.current) {
-          const tx = prefersReducedMotion ? 0 : offsetX * (isCoarsePointer ? 26 : 34);
-          const ty = prefersReducedMotion ? 0 : offsetY * (isCoarsePointer ? 20 : 26);
-          const rot = prefersReducedMotion ? 0 : offsetY * -1.4;
-          matrixLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.1) rotate(${rot}deg)`;
-        }
-
-        const pctX = (currentX * 100).toFixed(2);
-        const pctY = (currentY * 100).toFixed(2);
-        const spotSize = isCoarsePointer ? 320 : 460;
-
-        if (highlightLayerRef.current) {
-          const tx = prefersReducedMotion ? 0 : offsetX * -16;
-          const ty = prefersReducedMotion ? 0 : offsetY * -12;
-          highlightLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.06)`;
-          const mask = `radial-gradient(${spotSize}px circle at ${pctX}% ${pctY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0) 76%)`;
-          highlightLayerRef.current.style.maskImage = mask;
-          highlightLayerRef.current.style.webkitMaskImage = mask;
-        }
-
-        if (glowLayerRef.current) {
-          const gx = currentX * viewportW - 540;
-          const gy = currentY * viewportH - 540;
-          glowLayerRef.current.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
-        }
+        applyLayers(currentX, currentY, true);
       }
 
       rafId = requestAnimationFrame(animate);
@@ -146,7 +144,6 @@ export function InteractiveBackground({
         cancelAnimationFrame(rafId);
         rafId = 0;
       } else if (!document.hidden && !rafId && !isDisposed) {
-        lastDrawTime = 0;
         rafId = requestAnimationFrame(animate);
       }
     };
