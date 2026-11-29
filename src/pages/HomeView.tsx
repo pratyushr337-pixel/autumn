@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePlayer } from '../context/PlayerContext';
 import { useLibrary } from '../context/LibraryContext';
 import { ArtworkCard } from '../components/ArtworkCard';
+import { InteractiveText } from '../components/InteractiveText';
 import { WaterRippleSurface } from '../components/WaterRippleSurface';
 import type { RouteState } from '../types/navigation';
 
@@ -57,7 +58,12 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
   const newReleaseAlbums = useMemo(() => ALBUMS.filter((a) => a.newRelease), []);
   const recommendedAlbums = ALBUMS;
 
-  const firstName = user?.displayName?.split(' ')[0];
+  const userName =
+    user?.displayName?.trim().split(/\s+/)[0] ||
+    (user?.email ? user.email.split('@')[0].replace(/[^a-zA-Z]/g, '') : '') ||
+    'Pratyush';
+  const formattedUserName =
+    userName.charAt(0).toUpperCase() + userName.slice(1);
 
   const handleFeaturedPlay = () => {
     if (featuredTracks.some((t) => t.id === currentTrack.id)) {
@@ -86,21 +92,30 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
     <div className="space-y-10 pb-8">
       {/* Greeting & Quick Search Row */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
-            {getTimeGreeting()}
-            {firstName ? `, ${firstName}` : ''}
-          </h1>
-          <p className="mt-1 text-sm text-[#f4b6c2]/85">
-            Curated studio sessions, atmospheric releases, and live spectrum playback.
-          </p>
+        <div className="flex flex-col items-start">
+          <InteractiveText
+            as="h1"
+            text={getTimeGreeting()}
+            className="font-display cursor-default text-2xl font-bold tracking-tight text-[#dfff00] sm:text-3xl text-balance"
+          />
+          <InteractiveText
+            as="p"
+            text={formattedUserName}
+            glowRgb="244, 182, 194"
+            hoverColor="#ffe8ed"
+            radius={76}
+            maxLift={6}
+            maxScale={0.18}
+            style={{ fontFamily: "'Caveat', cursive" }}
+            className="mt-1 cursor-default text-xl font-semibold tracking-wide text-[#f4b6c2] sm:text-2xl"
+          />
         </div>
 
         <form
           onSubmit={handleSearchSubmit}
-          className="search-neon-shell w-full sm:max-w-xs"
+          className="relative w-full sm:max-w-xs"
         >
-          <div className="shadow-burgundy-sm relative z-10 overflow-hidden rounded-xl border border-white/[0.1] bg-[#2a0c17]/90 backdrop-blur-sm transition-colors duration-300 focus-within:border-[#dfff00]/55 focus-within:bg-[#320f1c]/95">
+          <div className="shadow-burgundy-sm relative z-10 overflow-hidden rounded-xl border border-white/[0.1] bg-[#2a0c17]/90 backdrop-blur-sm transition-colors duration-300 focus-within:border-[#7b2848] focus-within:bg-[#3a1120]/95">
             <WaterRippleSurface subtle />
             <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#f4b6c2]" />
             <input

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { NavSection, RouteState } from '../types/navigation';
 import { useLibrary } from '../context/LibraryContext';
+import { InteractiveText } from './InteractiveText';
 
 interface SidebarProps {
   route: RouteState;
@@ -145,9 +146,17 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => onNavigate({ section: 'home' })}
-          className="font-display text-xl font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 rounded"
+          aria-label="Autumn Home"
+          className="font-display text-3xl leading-none font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 rounded"
         >
-          Autumn
+          <InteractiveText
+            as="span"
+            text="Autumn"
+            radius={82}
+            maxLift={6}
+            maxScale={0.18}
+            className="cursor-pointer"
+          />
         </button>
       </div>
 

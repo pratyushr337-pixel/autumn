@@ -116,8 +116,8 @@ export function SearchView({
           Search
         </h1>
 
-        <div className="search-neon-shell max-w-2xl">
-          <div className="shadow-burgundy-sm relative z-10 overflow-hidden rounded-xl border border-white/[0.1] bg-[#2a0c17]/90 backdrop-blur-sm transition-colors duration-300 focus-within:border-[#dfff00]/55 focus-within:bg-[#320f1c]/95">
+        <div className="relative max-w-2xl">
+          <div className="shadow-burgundy-sm relative z-10 overflow-hidden rounded-xl border border-white/[0.1] bg-[#2a0c17]/90 backdrop-blur-sm transition-colors duration-300 focus-within:border-[#7b2848] focus-within:bg-[#3a1120]/95">
             <WaterRippleSurface subtle />
             <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#f4b6c2]" />
             <input
