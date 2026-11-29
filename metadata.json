@@ -1,0 +1,8 @@
+{
+  "name": "Autumn",
+  "description": "A futuristic, minimal music streaming studio with real-time Web Audio visualization, persistent playlists, and immersive playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

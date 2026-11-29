@@ -1,0 +1,346 @@
+import { useEffect, useState } from 'react';
+import { LogOut, User as UserIcon, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { LibraryProvider, useLibrary, type UserPlaylist } from './context/LibraryContext';
+import { PlayerProvider, usePlayer } from './context/PlayerContext';
+import type { Track } from './data/catalog';
+import type { RouteState } from './types/navigation';
+import { Sidebar } from './components/Sidebar';
+import { MobileNav } from './components/MobileNav';
+import { PlayerBar } from './components/PlayerBar';
+import { NowPlayingOverlay } from './components/NowPlayingOverlay';
+import { QueueDrawer } from './components/QueueDrawer';
+import { InteractiveBackground } from './components/InteractiveBackground';
+import {
+  AddToPlaylistModal,
+  PlaylistFormModal,
+  ShortcutsModal,
+} from './components/Modals';
+import { HomeView } from './pages/HomeView';
+import { SearchView } from './pages/SearchView';
+import { ExploreView } from './pages/ExploreView';
+import { LibraryView } from './pages/LibraryView';
+import { PlaylistsView } from './pages/PlaylistsView';
+import { PlaylistDetailView } from './pages/PlaylistDetailView';
+import { FavoritesView } from './pages/FavoritesView';
+import { AlbumDetailView } from './pages/AlbumDetailView';
+
+function AutumnShell() {
+  const { user, authLoading, authError, signInWithGoogle, signOut, clearAuthError } =
+    useAuth();
+  const { libraryError, dismissError, toggleFavorite } = useLibrary();
+  const {
+    currentTrack,
+    currentTime,
+    isNowPlayingOpen,
+    togglePlayPause,
+    nextTrack,
+    previousTrack,
+    seek,
+    toggleMute,
+    toggleShuffle,
+    cycleRepeatMode,
+    setNowPlayingOpen,
+  } = usePlayer();
+
+  const [route, setRoute] = useState<RouteState>({ section: 'home' });
+  const [searchQuery, setSearchQuery] = useState('');
+  const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
+  const [editingPlaylist, setEditingPlaylist] = useState<UserPlaylist | null>(null);
+  const [addToPlaylistTrack, setAddToPlaylistTrack] = useState<Track | null>(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        void togglePlayPause();
+      } else if (e.key === 'n' || e.key === 'N') {
+        nextTrack();
+      } else if (e.key === 'p' || e.key === 'P') {
+        previousTrack();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        seek(currentTime + 10);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        seek(currentTime - 10);
+      } else if (e.key === 'm' || e.key === 'M') {
+        toggleMute();
+      } else if (e.key === 's' || e.key === 'S') {
+        toggleShuffle();
+      } else if (e.key === 'r' || e.key === 'R') {
+        cycleRepeatMode();
+      } else if (e.key === 'l' || e.key === 'L') {
+        void toggleFavorite(currentTrack.id);
+      } else if (e.key === 'v' || e.key === 'V') {
+        setNowPlayingOpen(!isNowPlayingOpen);
+      } else if (e.key === '/') {
+        e.preventDefault();
+        setNowPlayingOpen(false);
+        setRoute({ section: 'search' });
+      } else if (e.key === '?') {
+        setShortcutsOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setNowPlayingOpen(false);
+        setShortcutsOpen(false);
+        setAddToPlaylistTrack(null);
+        setPlaylistModalOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    togglePlayPause,
+    nextTrack,
+    previousTrack,
+    seek,
+    currentTime,
+    toggleMute,
+    toggleShuffle,
+    cycleRepeatMode,
+    toggleFavorite,
+    currentTrack.id,
+    setNowPlayingOpen,
+    isNowPlayingOpen,
+  ]);
+
+  const handleQuickSearch = (q: string) => {
+    setSearchQuery(q);
+    setRoute({ section: 'search' });
+  };
+
+  const handleCreatePlaylist = () => {
+    setEditingPlaylist(null);
+    setPlaylistModalOpen(true);
+  };
+
+  const handleEditPlaylist = (playlist: UserPlaylist) => {
+    setEditingPlaylist(playlist);
+    setPlaylistModalOpen(true);
+  };
+
+  const bannerError = authError || libraryError;
+
+  return (
+    <div className="relative flex min-h-screen bg-[#3a1120] text-zinc-100">
+      {/* Interactive cursor-reactive translucent blush-pink background textures */}
+      <InteractiveBackground trackGlowColor={currentTrack.glowColor} />
+
+      {/* Desktop Sidebar */}
+      <Sidebar
+        route={route}
+        onNavigate={setRoute}
+        onCreatePlaylist={handleCreatePlaylist}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+      />
+
+      {/* Main Content Area */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-32 md:pb-24">
+        {/* Top Utility Header */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#3a1120]/65 px-4 backdrop-blur-xl md:h-16 md:px-8">
+          <div className="flex items-center gap-3 md:hidden">
+            <button
+              type="button"
+              onClick={() => setRoute({ section: 'home' })}
+              className="font-display text-lg font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap"
+            >
+              Autumn
+            </button>
+          </div>
+
+          <div className="hidden text-xs font-medium text-[#f4b6c2] md:block">
+            {route.section === 'home' && 'Home'}
+            {route.section === 'search' && 'Search'}
+            {route.section === 'explore' && 'Explore'}
+            {route.section === 'library' && 'Your Library'}
+            {route.section === 'playlists' && 'Playlists'}
+            {route.section === 'favorites' && 'Favorites'}
+            {route.section === 'album' && 'Album'}
+            {route.section === 'playlist' && 'Playlist'}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {user ? (
+              <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName ?? 'Profile'}
+                      referrerPolicy="no-referrer"
+                      className="h-7 w-7 rounded-full border border-[#f4b6c2]/35 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f4b6c2]/15 text-[#f4b6c2]">
+                      <UserIcon className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                  <span className="hidden text-xs font-medium text-[#f7cad0] sm:inline">
+                    {user.displayName || user.email}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#f4b6c2]/25 bg-[#f4b6c2]/10 text-[#f4b6c2] transition-colors hover:bg-[#f4b6c2]/20 hover:text-[#f9bec7]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={authLoading}
+                onClick={() => void signInWithGoogle()}
+                className="rounded-lg border border-[#f4b6c2]/35 bg-[#f4b6c2]/12 px-3.5 py-1.5 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-[#f4b6c2]/22 hover:text-[#f9bec7] whitespace-nowrap disabled:opacity-50"
+              >
+                {authLoading ? 'Signing in...' : 'Sign in'}
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Error Alert Banner */}
+        {bannerError && (
+          <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200 md:mx-8">
+            <span>{bannerError}</span>
+            <button
+              type="button"
+              onClick={() => {
+                clearAuthError();
+                dismissError();
+              }}
+              aria-label="Dismiss error"
+              className="rounded p-1 hover:bg-white/10"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Active Page Viewport */}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 md:px-8 md:pt-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${route.section}-${route.id ?? ''}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {route.section === 'home' && (
+                <HomeView
+                  onNavigate={setRoute}
+                  onQuickSearch={handleQuickSearch}
+                />
+              )}
+              {route.section === 'search' && (
+                <SearchView
+                  initialQuery={searchQuery}
+                  onNavigate={setRoute}
+                  onOpenAddToPlaylist={setAddToPlaylistTrack}
+                />
+              )}
+              {route.section === 'explore' && (
+                <ExploreView onOpenAddToPlaylist={setAddToPlaylistTrack} />
+              )}
+              {route.section === 'library' && (
+                <LibraryView
+                  onNavigate={setRoute}
+                  onCreatePlaylist={handleCreatePlaylist}
+                  onOpenAddToPlaylist={setAddToPlaylistTrack}
+                />
+              )}
+              {route.section === 'playlists' && (
+                <PlaylistsView
+                  onNavigate={setRoute}
+                  onCreatePlaylist={handleCreatePlaylist}
+                  onEditPlaylist={handleEditPlaylist}
+                />
+              )}
+              {route.section === 'playlist' &&
+                typeof route.id === 'number' && (
+                  <PlaylistDetailView
+                    playlistId={route.id}
+                    onNavigate={setRoute}
+                    onEditPlaylist={handleEditPlaylist}
+                    onOpenAddToPlaylist={setAddToPlaylistTrack}
+                  />
+                )}
+              {route.section === 'favorites' && (
+                <FavoritesView
+                  onNavigate={setRoute}
+                  onOpenAddToPlaylist={setAddToPlaylistTrack}
+                />
+              )}
+              {route.section === 'album' && typeof route.id === 'string' && (
+                <AlbumDetailView
+                  albumId={route.id}
+                  onNavigate={setRoute}
+                  onOpenAddToPlaylist={setAddToPlaylistTrack}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+
+      {/* Persistent Global Player Bar & Mobile Nav */}
+      <PlayerBar />
+      <MobileNav route={route} onNavigate={setRoute} />
+
+      {/* Full-Screen Now Playing + Web Audio Visualizer */}
+      <NowPlayingOverlay onOpenAddToPlaylist={setAddToPlaylistTrack} />
+
+      {/* Queue & Recently Played Drawer */}
+      <QueueDrawer />
+
+      {/* Modals */}
+      <PlaylistFormModal
+        open={playlistModalOpen}
+        initialPlaylist={editingPlaylist}
+        onClose={() => setPlaylistModalOpen(false)}
+        onCreated={(pl) => setRoute({ section: 'playlist', id: pl.id })}
+      />
+
+      <AddToPlaylistModal
+        track={addToPlaylistTrack}
+        onClose={() => setAddToPlaylistTrack(null)}
+      />
+
+      <ShortcutsModal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <LibraryProvider>
+        <PlayerProvider>
+          <AutumnShell />
+        </PlayerProvider>
+      </LibraryProvider>
+    </AuthProvider>
+  );
+}

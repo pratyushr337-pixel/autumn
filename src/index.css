@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bodoni MT Condensed', 'Bodoni MT', 'Bodoni Moda', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #3a1120;
+    color: #f4f4f5;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: var(--font-display);
+    font-stretch: condensed;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle custom scrollbars for horizontal shelves and library lists */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.shadow-burgundy {
+  box-shadow:
+    0 18px 40px -10px rgba(24, 2, 11, 0.92),
+    0 8px 22px -6px rgba(62, 6, 28, 0.72),
+    0 0 0 1px rgba(74, 12, 36, 0.35);
+}
+
+.shadow-burgundy-sm {
+  box-shadow:
+    0 10px 24px -6px rgba(24, 2, 11, 0.85),
+    0 4px 12px -4px rgba(62, 6, 28, 0.65);
+}
+
+/* GPU-composited water ripple layers */
+.water-ripple-stage {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.water-ripple-orb {
+  will-change: transform, opacity;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out;
+}
+
+.water-ripple-wave {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translate3d(-50%, -50%, 0) scale3d(0.05, 0.05, 1);
+}
+
+@property --chartreuse-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes chartreuse-orbit {
+  to {
+    --chartreuse-angle: 360deg;
+  }
+}
+
+.search-neon-shell {
+  position: relative;
+  border-radius: 0.75rem;
+}
+
+.search-neon-shell::before,
+.search-neon-shell::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 0.85rem;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--chartreuse-angle),
+    transparent 0deg,
+    rgba(191, 255, 0, 0.28) 28deg,
+    #dfff00 58deg,
+    #9eff00 88deg,
+    transparent 130deg,
+    transparent 180deg,
+    rgba(191, 255, 0, 0.28) 208deg,
+    #dfff00 238deg,
+    #9eff00 268deg,
+    transparent 310deg
+  );
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.search-neon-shell::before {
+  z-index: 20;
+  padding: 2px;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.search-neon-shell::after {
+  z-index: 0;
+  inset: -4px;
+  border-radius: 0.95rem;
+  filter: blur(11px);
+}
+
+.search-neon-shell:focus-within::before {
+  opacity: 1;
+  animation: chartreuse-orbit 2.8s linear infinite;
+}
+
+.search-neon-shell:focus-within::after {
+  opacity: 0.85;
+  animation: chartreuse-orbit 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-neon-shell:focus-within::before,
+  .search-neon-shell:focus-within::after {
+    animation: none;
+    background: rgba(210, 255, 0, 0.85);
+  }
+}
