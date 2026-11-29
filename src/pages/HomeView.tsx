@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AudioWaveform, ChevronRight, Pause, Play, Search } from 'lucide-react';
 import {
   ALBUMS,
@@ -33,18 +33,28 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
   const { recentTrackIds } = useLibrary();
   const [searchDraft, setSearchDraft] = useState('');
 
-  const featuredAlbum = ALBUMS.find((a) => a.featured) ?? ALBUMS[0];
-  const featuredTracks = getAlbumTracks(featuredAlbum.id);
+  const featuredAlbum = useMemo(
+    () => ALBUMS.find((a) => a.featured) ?? ALBUMS[0],
+    []
+  );
+  const featuredTracks = useMemo(
+    () => getAlbumTracks(featuredAlbum.id),
+    [featuredAlbum.id]
+  );
   const isFeaturedPlaying =
     isPlaying && featuredTracks.some((t) => t.id === currentTrack.id);
 
-  const recentTracks = recentTrackIds
-    .map((id) => getTrackById(id))
-    .filter((t): t is Track => Boolean(t))
-    .slice(0, 6);
+  const recentTracks = useMemo(
+    () =>
+      recentTrackIds
+        .map((id) => getTrackById(id))
+        .filter((t): t is Track => Boolean(t))
+        .slice(0, 6),
+    [recentTrackIds]
+  );
 
-  const trendingTracks = TRACKS.filter((t) => t.trending);
-  const newReleaseAlbums = ALBUMS.filter((a) => a.newRelease);
+  const trendingTracks = useMemo(() => TRACKS.filter((t) => t.trending), []);
+  const newReleaseAlbums = useMemo(() => ALBUMS.filter((a) => a.newRelease), []);
   const recommendedAlbums = ALBUMS;
 
   const firstName = user?.displayName?.split(' ')[0];
@@ -108,7 +118,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
       {/* Featured Album Hero */}
       <section
         aria-label="Featured Release"
-        className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#4c182b]/75 backdrop-blur-md p-6 sm:p-8"
+        className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#4c182b]/75 p-4 backdrop-blur-md sm:p-8"
       >
         {/* Interactive cursor-reactive water ripple simulation */}
         <WaterRippleSurface accentColor={featuredAlbum.accentColor} ambient />
@@ -121,16 +131,18 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           }}
         />
 
-        <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:gap-8">
+        <div className="relative z-10 flex flex-col gap-5 sm:gap-6 md:flex-row md:items-center md:gap-8">
           <button
             type="button"
             onClick={() => onNavigate({ section: 'album', id: featuredAlbum.id })}
-            className="group relative aspect-square w-44 shrink-0 overflow-hidden rounded-xl border border-white/[0.12] shadow-2xl sm:w-52 md:w-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            className="group relative aspect-square w-36 shrink-0 overflow-hidden rounded-xl border border-white/[0.12] shadow-2xl sm:w-52 md:w-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             <img
               src={featuredAlbum.coverUrl}
               alt={featuredAlbum.title}
               referrerPolicy="no-referrer"
+              fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           </button>
@@ -246,6 +258,8 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                     src={track.coverUrl}
                     alt={track.albumTitle}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="h-12 w-12 shrink-0 rounded-lg object-cover"
                   />
                   <div className="relative z-10 min-w-0 flex-1">
@@ -265,7 +279,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                     className={`relative z-10 mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 transition-opacity ${
                       active
                         ? 'opacity-100'
-                        : 'opacity-0 group-hover:opacity-100'
+                        : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                     }`}
                   >
                     {active && isPlaying ? (
@@ -296,11 +310,11 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           </button>
         </div>
 
-        <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 sm:gap-4">
           {trendingTracks.map((track) => {
             const isCurrent = currentTrack.id === track.id;
             return (
-              <div key={track.id} className="w-40 shrink-0 sm:w-44">
+              <div key={track.id} className="w-36 shrink-0 snap-start sm:w-44">
                 <ArtworkCard
                   src={track.coverUrl}
                   alt={track.albumTitle}
@@ -342,14 +356,14 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           </h2>
         </div>
 
-        <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 sm:gap-4">
           {newReleaseAlbums.map((album) => {
             const albumTracks = getAlbumTracks(album.id);
             const isCurrent = albumTracks.some(
               (t) => t.id === currentTrack.id
             );
             return (
-              <div key={album.id} className="w-44 shrink-0 sm:w-48">
+              <div key={album.id} className="w-40 shrink-0 snap-start sm:w-48">
                 <ArtworkCard
                   src={album.coverUrl}
                   alt={album.title}

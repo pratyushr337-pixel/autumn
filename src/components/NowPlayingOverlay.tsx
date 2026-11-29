@@ -15,7 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { usePlayer } from '../context/PlayerContext';
+import { usePlayer, usePlayerTime } from '../context/PlayerContext';
 import { useLibrary, type VisualizerStyle } from '../context/LibraryContext';
 import { formatTime } from '../utils/format';
 import { AudioVisualizer } from './AudioVisualizer';
@@ -40,8 +40,6 @@ export function NowPlayingOverlay({
     currentTrack,
     isPlaying,
     isBuffering,
-    currentTime,
-    duration,
     volume,
     isMuted,
     shuffle,
@@ -58,6 +56,7 @@ export function NowPlayingOverlay({
     toggleShuffle,
     cycleRepeatMode,
   } = usePlayer();
+  const { currentTime, duration } = usePlayerTime();
 
   const { isFavorite, toggleFavorite, visualizerStyle, setVisualizerStyle } =
     useLibrary();
@@ -97,23 +96,23 @@ export function NowPlayingOverlay({
           />
 
           {/* Top Bar */}
-          <header className="relative z-10 flex items-center justify-between gap-4 px-5 py-4 md:px-10 md:py-6">
+          <header className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-4 md:px-10 md:py-6">
             <button
               type="button"
               onClick={() => setNowPlayingOpen(false)}
               aria-label="Minimize Now Playing"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-zinc-200 transition-colors hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-zinc-200 transition-colors hover:bg-white/[0.1] sm:h-10 sm:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <ChevronDown className="h-5 w-5" />
             </button>
 
             {/* Segmented Mode Controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center">
               <div className="flex items-center rounded-lg border border-white/[0.08] bg-white/[0.04] p-1">
                 <button
                   type="button"
                   onClick={() => setFocusMode('split')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
                     focusMode === 'split'
                       ? 'bg-white text-zinc-950'
                       : 'text-zinc-400 hover:text-white'
@@ -124,7 +123,7 @@ export function NowPlayingOverlay({
                 <button
                   type="button"
                   onClick={() => setFocusMode('visualizer')}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
                     focusMode === 'visualizer'
                       ? 'bg-white text-zinc-950'
                       : 'text-zinc-400 hover:text-white'
@@ -142,7 +141,7 @@ export function NowPlayingOverlay({
                 setQueueOpen(true);
               }}
               aria-label="Open queue"
-              className="flex h-10 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.1] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.1] sm:h-10 sm:px-3.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <ListMusic className="h-4 w-4" />
               <span className="hidden sm:inline">Queue</span>
@@ -150,41 +149,41 @@ export function NowPlayingOverlay({
           </header>
 
           {/* Main Stage */}
-          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between gap-6 px-5 pb-6 md:px-10 md:pb-10">
+          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between gap-4 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:gap-6 sm:px-6 md:px-10 md:pb-10">
             {focusMode === 'visualizer' ? (
-              <div className="shadow-burgundy relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-black/35 backdrop-blur-md">
+              <div className="shadow-burgundy relative flex min-h-[200px] flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-black/35 backdrop-blur-md">
                 <AudioVisualizer
                   styleMode={visualizerStyle}
                   accentColor={currentTrack.accentColor}
-                  className="flex-1"
+                  className="min-h-0 flex-1"
                 />
 
                 {/* Visualizer Style Selector */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-black/40 px-4 py-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.07] bg-black/40 px-3 py-2.5 sm:px-4 sm:py-3">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                     <img
                       src={currentTrack.coverUrl}
                       alt={currentTrack.albumTitle}
                       referrerPolicy="no-referrer"
-                      className="h-10 w-10 shrink-0 rounded-md border border-white/[0.1] object-cover"
+                      className="h-9 w-9 shrink-0 rounded-md border border-white/[0.1] object-cover sm:h-10 sm:w-10"
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
+                      <p className="truncate text-xs font-semibold text-white sm:text-sm">
                         {currentTrack.title}
                       </p>
-                      <p className="truncate text-xs text-zinc-400">
+                      <p className="truncate text-[11px] text-zinc-400 sm:text-xs">
                         {currentTrack.artist} · {currentTrack.bpm} BPM · {currentTrack.musicalKey}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.04] p-1">
+                  <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.04] p-1">
                     {VISUALIZER_STYLES.map((st) => (
                       <button
                         key={st.id}
                         type="button"
                         onClick={() => void setVisualizerStyle(st.id)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
                           visualizerStyle === st.id
                             ? 'bg-white text-zinc-950'
                             : 'text-zinc-400 hover:text-white'
@@ -197,99 +196,101 @@ export function NowPlayingOverlay({
                 </div>
               </div>
             ) : (
-              <div className="grid min-h-0 flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                {/* Left: Album Artwork */}
-                <div className="flex flex-col items-center justify-center lg:col-span-5">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentTrack.id}
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.25 }}
-                      className="relative aspect-square w-full max-w-[260px] overflow-hidden rounded-2xl border border-white/[0.12] shadow-2xl sm:max-w-[340px] lg:max-w-[400px]"
-                      style={{
-                        boxShadow: `0 28px 80px -20px ${currentTrack.glowColor}`,
-                      }}
-                    >
-                      <img
-                        src={currentTrack.coverUrl}
-                        alt={currentTrack.albumTitle}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-
-                {/* Right: Track Metadata + Live Visualizer Panel */}
-                <div className="flex min-h-0 flex-col justify-center gap-5 lg:col-span-7">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-zinc-400">
-                        {currentTrack.albumTitle} · {currentTrack.genre} · {currentTrack.bpm} BPM
-                      </p>
-                      <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-4xl text-balance">
-                        {currentTrack.title}
-                      </h2>
-                      <p className="mt-1 text-base text-zinc-300">
-                        {currentTrack.artist}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void toggleFavorite(currentTrack.id)}
-                        aria-label={liked ? 'Unlike track' : 'Like track'}
-                        className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${
-                          liked
-                            ? 'border-[#dfff00]/45 bg-[#dfff00]/15 text-[#dfff00]'
-                            : 'border-[#dfff00]/25 bg-white/[0.04] text-[#dfff00]/80 hover:bg-[#dfff00]/12 hover:text-[#dfff00]'
-                        }`}
+              <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:items-center">
+                <div className="grid w-full grid-cols-1 items-center gap-4 py-1 sm:gap-6 lg:grid-cols-12 lg:gap-8">
+                  {/* Left: Album Artwork */}
+                  <div className="flex flex-col items-center justify-center lg:col-span-5">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={currentTrack.id}
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.25 }}
+                        className="relative aspect-square w-full max-w-[168px] overflow-hidden rounded-2xl border border-white/[0.12] shadow-2xl sm:max-w-[260px] md:max-w-[320px] lg:max-w-[400px]"
+                        style={{
+                          boxShadow: `0 28px 80px -20px ${currentTrack.glowColor}`,
+                        }}
                       >
-                        <Heart className={`h-5 w-5 ${liked ? 'fill-current' : ''}`} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenAddToPlaylist(currentTrack)}
-                        aria-label="Add to playlist"
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white"
-                      >
-                        <Plus className="h-5 w-5" />
-                      </button>
-                    </div>
+                        <img
+                          src={currentTrack.coverUrl}
+                          alt={currentTrack.albumTitle}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
 
-                  {/* Interactive Audio Visualizer Window */}
-                  <div className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.08] bg-black/35 backdrop-blur-md">
-                    <WaterRippleSurface accentColor={currentTrack.accentColor} />
-                    <div className="relative z-10 flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
-                      <span className="text-xs font-medium text-zinc-400">
-                        Live Frequency Spectrum
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {VISUALIZER_STYLES.map((st) => (
-                          <button
-                            key={st.id}
-                            type="button"
-                            onClick={() => void setVisualizerStyle(st.id)}
-                            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                              visualizerStyle === st.id
-                                ? 'bg-white/[0.14] text-white'
-                                : 'text-zinc-500 hover:text-zinc-200'
-                            }`}
-                          >
-                            {st.label}
-                          </button>
-                        ))}
+                  {/* Right: Track Metadata + Live Visualizer Panel */}
+                  <div className="flex min-w-0 flex-col justify-center gap-4 sm:gap-5 lg:col-span-7">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0">
+                        <p className="truncate text-[11px] font-medium text-zinc-400 sm:text-xs">
+                          {currentTrack.albumTitle} · {currentTrack.genre} · {currentTrack.bpm} BPM
+                        </p>
+                        <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-white sm:mt-1.5 sm:text-4xl text-balance">
+                          {currentTrack.title}
+                        </h2>
+                        <p className="mt-0.5 truncate text-sm text-zinc-300 sm:mt-1 sm:text-base">
+                          {currentTrack.artist}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void toggleFavorite(currentTrack.id)}
+                          aria-label={liked ? 'Unlike track' : 'Like track'}
+                          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors sm:h-11 sm:w-11 ${
+                            liked
+                              ? 'border-[#dfff00]/45 bg-[#dfff00]/15 text-[#dfff00]'
+                              : 'border-[#dfff00]/25 bg-white/[0.04] text-[#dfff00]/80 hover:bg-[#dfff00]/12 hover:text-[#dfff00]'
+                          }`}
+                        >
+                          <Heart className={`h-4 w-4 sm:h-5 sm:w-5 ${liked ? 'fill-current' : ''}`} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenAddToPlaylist(currentTrack)}
+                          aria-label="Add to playlist"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white sm:h-11 sm:w-11"
+                        >
+                          <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                        </button>
                       </div>
                     </div>
-                    <div className="h-36 sm:h-48">
-                      <AudioVisualizer
-                        styleMode={visualizerStyle}
-                        accentColor={currentTrack.accentColor}
-                      />
+
+                    {/* Interactive Audio Visualizer Window */}
+                    <div className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.08] bg-black/35 backdrop-blur-md">
+                      <WaterRippleSurface accentColor={currentTrack.accentColor} />
+                      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2 sm:px-4 sm:py-2.5">
+                        <span className="text-[11px] font-medium text-zinc-400 sm:text-xs">
+                          Live Frequency Spectrum
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {VISUALIZER_STYLES.map((st) => (
+                            <button
+                              key={st.id}
+                              type="button"
+                              onClick={() => void setVisualizerStyle(st.id)}
+                              className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
+                                visualizerStyle === st.id
+                                  ? 'bg-white/[0.14] text-white'
+                                  : 'text-zinc-500 hover:text-zinc-200'
+                              }`}
+                            >
+                              {st.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="h-32 sm:h-44 md:h-48">
+                        <AudioVisualizer
+                          styleMode={visualizerStyle}
+                          accentColor={currentTrack.accentColor}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -297,9 +298,9 @@ export function NowPlayingOverlay({
             )}
 
             {/* Bottom Transport & Seek Controls */}
-            <div className="mx-auto w-full max-w-3xl space-y-4">
+            <div className="mx-auto w-full max-w-3xl shrink-0 space-y-3 sm:space-y-4">
               {/* Seekbar */}
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <div
                   ref={barRef}
                   onClick={handleSeek}
@@ -325,14 +326,14 @@ export function NowPlayingOverlay({
                     style={{ left: `${progressPct}%` }}
                   />
                 </div>
-                <div className="flex justify-between font-mono-tabular text-xs text-zinc-400">
+                <div className="flex justify-between font-mono-tabular text-[11px] text-zinc-400 sm:text-xs">
                   <span>{formatTime(currentTime)}</span>
                   <span>{formatTime(duration)}</span>
                 </div>
               </div>
 
               {/* Transport Buttons + Volume */}
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
                 <div className="hidden items-center gap-2 sm:flex sm:w-36">
                   <button
                     type="button"
@@ -358,12 +359,12 @@ export function NowPlayingOverlay({
                   />
                 </div>
 
-                <div className="mx-auto flex items-center gap-4 sm:gap-6">
+                <div className="mx-auto flex items-center gap-2.5 sm:gap-6">
                   <button
                     type="button"
                     onClick={toggleShuffle}
                     aria-label="Toggle shuffle"
-                    className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
                       shuffle
                         ? 'bg-white/[0.1]'
                         : 'text-zinc-400 hover:text-white'
@@ -379,7 +380,7 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={previousTrack}
                     aria-label="Previous track"
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white sm:h-11 sm:w-11"
                   >
                     <SkipBack className="h-5 w-5 fill-current" />
                   </button>
@@ -388,14 +389,14 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={() => void togglePlayPause()}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 shadow-xl transition-transform hover:scale-105 active:scale-95"
+                    className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 shadow-xl transition-transform hover:scale-105 active:scale-95 sm:h-14 sm:w-14"
                   >
                     {isBuffering ? (
                       <span className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
                     ) : isPlaying ? (
-                      <Pause className="h-6 w-6 fill-current" />
+                      <Pause className="h-5 w-5 fill-current sm:h-6 sm:w-6" />
                     ) : (
-                      <Play className="ml-0.5 h-6 w-6 fill-current" />
+                      <Play className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6" />
                     )}
                   </button>
 
@@ -403,7 +404,7 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={nextTrack}
                     aria-label="Next track"
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white sm:h-11 sm:w-11"
                   >
                     <SkipForward className="h-5 w-5 fill-current" />
                   </button>
@@ -412,7 +413,7 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={cycleRepeatMode}
                     aria-label={`Repeat mode: ${repeatMode}`}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
                       repeatMode !== 'off'
                         ? 'bg-white/[0.1]'
                         : 'text-zinc-400 hover:text-white'

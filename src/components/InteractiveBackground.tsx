@@ -17,19 +17,44 @@ export function InteractiveBackground({
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+
+    if (isCoarsePointer || prefersReducedMotion) {
+      // On touch mobile devices, keep layers static to save battery & eliminate scroll jank
+      if (highlightLayerRef.current) {
+        const mask =
+          'radial-gradient(320px circle at 50% 35%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0) 78%)';
+        highlightLayerRef.current.style.maskImage = mask;
+        highlightLayerRef.current.style.webkitMaskImage = mask;
+      }
+      if (glowLayerRef.current) {
+        glowLayerRef.current.style.display = 'none';
+      }
+      return;
+    }
 
     let targetX = 0.5;
     let targetY = 0.4;
     let currentX = 0.5;
     let currentY = 0.4;
+    let lastAppliedX = -1;
+    let lastAppliedY = -1;
+    let viewportW = window.innerWidth;
+    let viewportH = window.innerHeight;
     let isHovering = false;
     let rafId = 0;
     let tick = 0;
+    let isDisposed = false;
+
+    const handleResize = () => {
+      viewportW = window.innerWidth;
+      viewportH = window.innerHeight;
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (window.innerWidth === 0 || window.innerHeight === 0) return;
-      targetX = e.clientX / window.innerWidth;
-      targetY = e.clientY / window.innerHeight;
+      if (viewportW === 0 || viewportH === 0) return;
+      targetX = e.clientX / viewportW;
+      targetY = e.clientY / viewportH;
       isHovering = true;
     };
 
@@ -39,63 +64,93 @@ export function InteractiveBackground({
       targetY = 0.45;
     };
 
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
 
     const animate = () => {
+      if (isDisposed) return;
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       tick += 0.008;
 
-      if (!isHovering && !prefersReducedMotion) {
+      if (!isHovering) {
         targetX = 0.5 + Math.sin(tick * 0.8) * 0.12;
         targetY = 0.42 + Math.cos(tick * 0.6) * 0.08;
       }
 
-      const ease = prefersReducedMotion ? 0.04 : 0.085;
+      const ease = 0.085;
       currentX += (targetX - currentX) * ease;
       currentY += (targetY - currentY) * ease;
 
-      const offsetX = currentX - 0.5;
-      const offsetY = currentY - 0.5;
+      if (
+        Math.abs(currentX - lastAppliedX) >= 0.0005 ||
+        Math.abs(currentY - lastAppliedY) >= 0.0005
+      ) {
+        lastAppliedX = currentX;
+        lastAppliedY = currentY;
 
-      if (waveLayerRef.current) {
-        const tx = prefersReducedMotion ? 0 : offsetX * -28;
-        const ty = prefersReducedMotion ? 0 : offsetY * -22;
-        const rot = prefersReducedMotion ? 0 : offsetX * 1.6;
-        waveLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.08) rotate(${rot}deg)`;
-      }
+        const offsetX = currentX - 0.5;
+        const offsetY = currentY - 0.5;
 
-      if (matrixLayerRef.current) {
-        const tx = prefersReducedMotion ? 0 : offsetX * 34;
-        const ty = prefersReducedMotion ? 0 : offsetY * 26;
-        const rot = prefersReducedMotion ? 0 : offsetY * -1.4;
-        matrixLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.1) rotate(${rot}deg)`;
-      }
+        if (waveLayerRef.current) {
+          const tx = offsetX * -28;
+          const ty = offsetY * -22;
+          const rot = offsetX * 1.6;
+          waveLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.08) rotate(${rot}deg)`;
+        }
 
-      const pctX = (currentX * 100).toFixed(2);
-      const pctY = (currentY * 100).toFixed(2);
+        if (matrixLayerRef.current) {
+          const tx = offsetX * 34;
+          const ty = offsetY * 26;
+          const rot = offsetY * -1.4;
+          matrixLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.1) rotate(${rot}deg)`;
+        }
 
-      if (highlightLayerRef.current) {
-        const tx = prefersReducedMotion ? 0 : offsetX * -18;
-        const ty = prefersReducedMotion ? 0 : offsetY * -14;
-        highlightLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.06)`;
-        const mask = `radial-gradient(460px circle at ${pctX}% ${pctY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0) 75%)`;
-        highlightLayerRef.current.style.maskImage = mask;
-        highlightLayerRef.current.style.webkitMaskImage = mask;
-      }
+        const pctX = (currentX * 100).toFixed(2);
+        const pctY = (currentY * 100).toFixed(2);
 
-      if (glowLayerRef.current) {
-        const gx = currentX * window.innerWidth - 540;
-        const gy = currentY * window.innerHeight - 540;
-        glowLayerRef.current.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+        if (highlightLayerRef.current) {
+          const tx = offsetX * -18;
+          const ty = offsetY * -14;
+          highlightLayerRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.06)`;
+          const mask = `radial-gradient(460px circle at ${pctX}% ${pctY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0) 75%)`;
+          highlightLayerRef.current.style.maskImage = mask;
+          highlightLayerRef.current.style.webkitMaskImage = mask;
+        }
+
+        if (glowLayerRef.current) {
+          const gx = currentX * viewportW - 540;
+          const gy = currentY * viewportH - 540;
+          glowLayerRef.current.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+        }
       }
 
       rafId = requestAnimationFrame(animate);
     };
 
-    rafId = requestAnimationFrame(animate);
+    const handleVisibilityChange = () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!document.hidden && !rafId && !isDisposed) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!document.hidden) {
+      rafId = requestAnimationFrame(animate);
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      isDisposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('mouseleave', handlePointerLeave);
     };
@@ -119,6 +174,7 @@ export function InteractiveBackground({
         <img
           src={WAVE_TEXTURE}
           alt=""
+          decoding="async"
           className="h-full w-full object-cover opacity-85 contrast-125"
         />
         <div
@@ -143,6 +199,7 @@ export function InteractiveBackground({
         <img
           src={MATRIX_TEXTURE}
           alt=""
+          decoding="async"
           className="h-full w-full object-cover opacity-80 contrast-125"
         />
         <div
@@ -167,6 +224,7 @@ export function InteractiveBackground({
         <img
           src={WAVE_TEXTURE}
           alt=""
+          decoding="async"
           className="h-full w-full object-cover contrast-125"
         />
         <div

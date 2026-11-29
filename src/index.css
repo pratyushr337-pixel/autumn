@@ -13,6 +13,16 @@
     background-color: #3a1120;
     color: #f4f4f5;
     color-scheme: dark;
+    overscroll-behavior-y: contain;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  [role="button"],
+  a,
+  input[type="range"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, h4, h5, h6, .font-display {

@@ -3,10 +3,12 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import { TRACKS, getTrackById, type Track } from '../data/catalog';
+import { getOrCreateClientTrackUrl } from '../audio/wavSynth';
 import { useLibrary } from './LibraryContext';
 
 export type RepeatMode = 'off' | 'all' | 'one';
@@ -17,8 +19,6 @@ interface PlayerContextValue {
   isPlaying: boolean;
   isBuffering: boolean;
   audioError: string | null;
-  currentTime: number;
-  duration: number;
   volume: number;
   isMuted: boolean;
   shuffle: boolean;
@@ -31,6 +31,7 @@ interface PlayerContextValue {
   nextTrack: () => void;
   previousTrack: () => void;
   seek: (seconds: number) => void;
+  seekBy: (deltaSeconds: number) => void;
   setVolume: (vol: number) => void;
   toggleMute: () => void;
   toggleShuffle: () => void;
@@ -44,7 +45,16 @@ interface PlayerContextValue {
   retryPlayback: () => void;
 }
 
+interface PlayerTimeValue {
+  currentTime: number;
+  duration: number;
+}
+
 const PlayerContext = createContext<PlayerContextValue | null>(null);
+const PlayerTimeContext = createContext<PlayerTimeValue>({
+  currentTime: 0,
+  duration: TRACKS[0].duration,
+});
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const { recordPlay } = useLibrary();
@@ -70,6 +80,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const recordedTrackRef = useRef<string | null>(null);
   const playRequestIdRef = useRef(0);
+  const audioBackendAvailableRef = useRef<boolean | null>(null);
 
   // Refs for latest state inside event listeners
   const queueRef = useRef(queue);
@@ -77,12 +88,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const isPlayingRef = useRef(isPlaying);
   const shuffleRef = useRef(shuffle);
   const repeatModeRef = useRef(repeatMode);
+  const durationRef = useRef(duration);
+  const isMutedRef = useRef(isMuted);
 
   queueRef.current = queue;
   currentTrackRef.current = currentTrack;
   isPlayingRef.current = isPlaying;
   shuffleRef.current = shuffle;
   repeatModeRef.current = repeatMode;
+  durationRef.current = duration;
+  isMutedRef.current = isMuted;
 
   const ensureAudioGraph = useCallback(async () => {
     const audioEl = audioRef.current;
@@ -95,8 +110,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           .webkitAudioContext;
       const ctx = new AudioContextCtor();
       const node = ctx.createAnalyser();
-      node.fftSize = 256;
-      node.smoothingTimeConstant = 0.82;
+      node.fftSize = 512;
+      node.smoothingTimeConstant = 0.78;
 
       const source = ctx.createMediaElementSource(audioEl);
       source.connect(node);
@@ -111,6 +126,30 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (audioCtxRef.current.state === 'suspended') {
       await audioCtxRef.current.resume();
     }
+  }, []);
+
+  const resolveAudioSrc = useCallback(async (trackId: string): Promise<string> => {
+    const apiSrc = `/api/audio/${encodeURIComponent(trackId)}`;
+
+    if (audioBackendAvailableRef.current === true) {
+      return apiSrc;
+    }
+
+    if (audioBackendAvailableRef.current === null) {
+      try {
+        const res = await fetch(apiSrc, { method: 'HEAD' });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('audio')) {
+          audioBackendAvailableRef.current = true;
+          return apiSrc;
+        }
+      } catch {
+        // Fallback to local client synthesis
+      }
+      audioBackendAvailableRef.current = false;
+    }
+
+    return getOrCreateClientTrackUrl(trackId) ?? apiSrc;
   }, []);
 
   const loadAndPlay = useCallback(
@@ -128,8 +167,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         await ensureAudioGraph();
         if (reqId !== playRequestIdRef.current) return;
 
-        const targetSrc = `/api/audio/${encodeURIComponent(track.id)}`;
-        if (!audioEl.src.endsWith(targetSrc)) {
+        const targetSrc = await resolveAudioSrc(track.id);
+        if (reqId !== playRequestIdRef.current) return;
+
+        if (audioEl.src !== targetSrc && !audioEl.src.endsWith(targetSrc)) {
           if (!audioEl.paused) {
             audioEl.pause();
           }
@@ -164,7 +205,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setAudioError('Playback was interrupted. Click play to retry.');
       }
     },
-    [ensureAudioGraph, recordPlay]
+    [ensureAudioGraph, resolveAudioSrc, recordPlay]
   );
 
   const playTrack = useCallback(
@@ -237,8 +278,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setIsPlaying(false);
       setIsBuffering(false);
     } else {
-      const targetSrc = `/api/audio/${encodeURIComponent(currentTrackRef.current.id)}`;
-      if (!audioEl.src || !audioEl.src.endsWith(targetSrc)) {
+      if (!audioEl.src) {
         void loadAndPlay(currentTrackRef.current);
       } else {
         const reqId = ++playRequestIdRef.current;
@@ -276,22 +316,32 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const seek = useCallback((seconds: number) => {
     const audioEl = audioRef.current;
     if (!audioEl) return;
-    const clamped = Math.max(0, Math.min(seconds, audioEl.duration || duration));
+    const maxDur = audioEl.duration || durationRef.current;
+    const clamped = Math.max(0, Math.min(seconds, maxDur));
     audioEl.currentTime = clamped;
     setCurrentTime(clamped);
-  }, [duration]);
+  }, []);
+
+  const seekBy = useCallback((deltaSeconds: number) => {
+    const audioEl = audioRef.current;
+    if (!audioEl) return;
+    const maxDur = audioEl.duration || durationRef.current;
+    const clamped = Math.max(0, Math.min(audioEl.currentTime + deltaSeconds, maxDur));
+    audioEl.currentTime = clamped;
+    setCurrentTime(clamped);
+  }, []);
 
   const setVolume = useCallback((vol: number) => {
     const clamped = Math.max(0, Math.min(1, vol));
     setVolumeState(clamped);
     if (audioRef.current) {
       audioRef.current.volume = clamped;
-      if (clamped > 0 && isMuted) {
+      if (clamped > 0 && isMutedRef.current) {
         audioRef.current.muted = false;
         setIsMuted(false);
       }
     }
-  }, [isMuted]);
+  }, []);
 
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
@@ -371,6 +421,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const handleWaiting = () => setIsBuffering(true);
     const handleCanPlay = () => setIsBuffering(false);
     const handleError = () => {
+      if (!audioEl.getAttribute('src')) return;
       setIsBuffering(false);
       setIsPlaying(false);
       setAudioError('Audio stream could not be loaded.');
@@ -426,42 +477,79 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const contextValue = useMemo<PlayerContextValue>(
+    () => ({
+      currentTrack,
+      queue,
+      isPlaying,
+      isBuffering,
+      audioError,
+      volume,
+      isMuted,
+      shuffle,
+      repeatMode,
+      analyser,
+      isNowPlayingOpen,
+      isQueueOpen,
+      playTrack,
+      togglePlayPause,
+      nextTrack,
+      previousTrack,
+      seek,
+      seekBy,
+      setVolume,
+      toggleMute,
+      toggleShuffle,
+      cycleRepeatMode,
+      addToQueue,
+      playNextInQueue,
+      removeFromQueue,
+      clearQueue,
+      setNowPlayingOpen,
+      setQueueOpen,
+      retryPlayback,
+    }),
+    [
+      currentTrack,
+      queue,
+      isPlaying,
+      isBuffering,
+      audioError,
+      volume,
+      isMuted,
+      shuffle,
+      repeatMode,
+      analyser,
+      isNowPlayingOpen,
+      isQueueOpen,
+      playTrack,
+      togglePlayPause,
+      nextTrack,
+      previousTrack,
+      seek,
+      seekBy,
+      setVolume,
+      toggleMute,
+      toggleShuffle,
+      cycleRepeatMode,
+      addToQueue,
+      playNextInQueue,
+      removeFromQueue,
+      clearQueue,
+      retryPlayback,
+    ]
+  );
+
+  const timeValue = useMemo<PlayerTimeValue>(
+    () => ({ currentTime, duration }),
+    [currentTime, duration]
+  );
+
   return (
-    <PlayerContext.Provider
-      value={{
-        currentTrack,
-        queue,
-        isPlaying,
-        isBuffering,
-        audioError,
-        currentTime,
-        duration,
-        volume,
-        isMuted,
-        shuffle,
-        repeatMode,
-        analyser,
-        isNowPlayingOpen,
-        isQueueOpen,
-        playTrack,
-        togglePlayPause,
-        nextTrack,
-        previousTrack,
-        seek,
-        setVolume,
-        toggleMute,
-        toggleShuffle,
-        cycleRepeatMode,
-        addToQueue,
-        playNextInQueue,
-        removeFromQueue,
-        clearQueue,
-        setNowPlayingOpen,
-        setQueueOpen,
-        retryPlayback,
-      }}
-    >
-      {children}
+    <PlayerContext.Provider value={contextValue}>
+      <PlayerTimeContext.Provider value={timeValue}>
+        {children}
+      </PlayerTimeContext.Provider>
     </PlayerContext.Provider>
   );
 }
@@ -472,4 +560,8 @@ export function usePlayer(): PlayerContextValue {
     throw new Error('usePlayer must be used inside PlayerProvider');
   }
   return ctx;
+}
+
+export function usePlayerTime(): PlayerTimeValue {
+  return useContext(PlayerTimeContext);
 }

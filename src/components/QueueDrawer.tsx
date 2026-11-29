@@ -33,7 +33,7 @@ export function QueueDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setQueueOpen(false)}
-            className="fixed inset-0 z-40 bg-black/55 backdrop-blur-xs"
+            className="fixed inset-0 z-[45] bg-black/55 backdrop-blur-xs"
           />
 
           <motion.aside
@@ -42,7 +42,7 @@ export function QueueDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-sm flex-col border-l border-white/[0.08] bg-[#330f1c] shadow-2xl"
+            className="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-sm flex-col border-l border-white/[0.08] bg-[#330f1c] pb-[env(safe-area-inset-bottom)] shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">

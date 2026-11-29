@@ -17,7 +17,7 @@ import {
   AudioWaveform,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { usePlayer } from '../context/PlayerContext';
+import { usePlayer, usePlayerTime } from '../context/PlayerContext';
 import { useLibrary } from '../context/LibraryContext';
 import { formatTime } from '../utils/format';
 import { MiniSpectrum } from './AudioVisualizer';
@@ -28,8 +28,6 @@ export function PlayerBar() {
     isPlaying,
     isBuffering,
     audioError,
-    currentTime,
-    duration,
     volume,
     isMuted,
     shuffle,
@@ -47,6 +45,7 @@ export function PlayerBar() {
     setQueueOpen,
     retryPlayback,
   } = usePlayer();
+  const { currentTime, duration } = usePlayerTime();
 
   const { isFavorite, toggleFavorite } = useLibrary();
   const liked = isFavorite(currentTrack.id);
@@ -64,7 +63,7 @@ export function PlayerBar() {
   };
 
   return (
-    <div className="fixed bottom-14 left-0 right-0 z-30 border-t border-white/[0.08] bg-[#2f0e1a]/92 backdrop-blur-xl md:bottom-0 md:h-[84px]">
+    <div className="relative w-full border-t border-white/[0.08] bg-[#2f0e1a]/94 backdrop-blur-xl md:fixed md:bottom-0 md:left-0 md:right-0 md:z-30 md:h-[84px]">
       {/* Mobile ultra-slim top progress strip */}
       <div className="h-[2px] w-full bg-white/[0.08] md:hidden">
         <div
@@ -94,9 +93,9 @@ export function PlayerBar() {
         </div>
       )}
 
-      <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-3 px-3 md:h-full md:px-6">
+      <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 md:h-full md:px-6">
         {/* Left: Current Track Info */}
-        <div className="flex min-w-0 flex-1 items-center gap-3 md:max-w-[30%]">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 md:max-w-[30%]">
           <button
             type="button"
             onClick={() => setNowPlayingOpen(true)}
@@ -125,12 +124,12 @@ export function PlayerBar() {
             onClick={() => setNowPlayingOpen(true)}
             className="min-w-0 flex-1 cursor-pointer"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <p className="truncate text-sm font-medium text-white">
                 {currentTrack.title}
               </p>
               {isPlaying && (
-                <span className="hidden sm:inline-flex">
+                <span className="inline-flex shrink-0">
                   <MiniSpectrum accentColor={currentTrack.accentColor} active />
                 </span>
               )}
@@ -144,7 +143,7 @@ export function PlayerBar() {
             type="button"
             onClick={() => void toggleFavorite(currentTrack.id)}
             aria-label={liked ? 'Unlike current track' : 'Like current track'}
-            className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 ${
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 ${
               liked
                 ? 'text-[#dfff00] hover:bg-[#dfff00]/12'
                 : 'text-[#dfff00]/75 hover:bg-[#dfff00]/12 hover:text-[#dfff00]'

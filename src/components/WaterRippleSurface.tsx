@@ -36,6 +36,7 @@ export function WaterRippleSurface({
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
     if (prefersReducedMotion) return;
 
@@ -58,25 +59,34 @@ export function WaterRippleSurface({
     let lastNormY = -1;
     let lastMoveTime = 0;
     let hasEnergy = false;
+    let isIntersecting = true;
+    let cachedRect: DOMRect = parent.getBoundingClientRect();
+
+    const refreshRect = () => {
+      cachedRect = parent.getBoundingClientRect();
+      return cachedRect;
+    };
 
     const configureBuffers = (rect: DOMRect) => {
+      cachedRect = rect;
       const aspect = rect.height > 0 ? rect.width / rect.height : 1;
-      const targetMax = rect.width > 420 ? 220 : 130;
+      const targetMax = isCoarsePointer ? 96 : rect.width > 420 ? 220 : 130;
 
       if (aspect >= 1) {
         if (rect.height < 80) {
-          simH = Math.max(36, Math.round(rect.height * 0.85));
+          simH = Math.max(30, Math.round(rect.height * (isCoarsePointer ? 0.55 : 0.85)));
           const idealW = Math.round(simH * aspect);
-          simW = Math.max(80, Math.min(340, idealW));
-          xAspectCorrection = idealW > 340 ? idealW / 340 : 1;
+          const maxW = isCoarsePointer ? 180 : 340;
+          simW = Math.max(64, Math.min(maxW, idealW));
+          xAspectCorrection = idealW > maxW ? idealW / maxW : 1;
         } else {
-          simW = Math.max(78, Math.min(targetMax, Math.round(rect.width * 0.34)));
-          simH = Math.max(54, Math.round(simW / aspect));
+          simW = Math.max(64, Math.min(targetMax, Math.round(rect.width * (isCoarsePointer ? 0.24 : 0.34))));
+          simH = Math.max(44, Math.round(simW / aspect));
           xAspectCorrection = 1;
         }
       } else {
-        simH = Math.max(78, Math.min(targetMax, Math.round(rect.height * 0.34)));
-        simW = Math.max(54, Math.round(simH * aspect));
+        simH = Math.max(64, Math.min(targetMax, Math.round(rect.height * (isCoarsePointer ? 0.24 : 0.34))));
+        simW = Math.max(44, Math.round(simH * aspect));
         xAspectCorrection = 1;
       }
 
@@ -86,15 +96,15 @@ export function WaterRippleSurface({
       buf2 = new Float32Array(simW * simH);
       imgData = offCtx.createImageData(simW, simH);
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = isCoarsePointer ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     };
 
-    configureBuffers(parent.getBoundingClientRect());
+    configureBuffers(cachedRect);
 
     const observer = new ResizeObserver(() => {
-      const rect = parent.getBoundingClientRect();
+      const rect = refreshRect();
       if (rect.width > 0 && rect.height > 0) {
         configureBuffers(rect);
       }
@@ -107,6 +117,7 @@ export function WaterRippleSurface({
       radius: number,
       strength: number
     ) => {
+      if (!isIntersecting || document.hidden) return;
       const cx = Math.floor(normX * simW);
       const cy = Math.floor(normY * simH);
       const rx = Math.max(2, Math.ceil(radius / xAspectCorrection));
@@ -136,6 +147,11 @@ export function WaterRippleSurface({
     };
 
     const step = () => {
+      if (!isIntersecting || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       const pixels = imgData.data;
       let maxAbs = 0;
       const gain = subtle ? 1.25 : 1.6;
@@ -198,13 +214,46 @@ export function WaterRippleSurface({
     };
 
     const startLoop = () => {
-      if (!rafId && hasEnergy) {
+      if (!rafId && hasEnergy && isIntersecting && !document.hidden) {
         rafId = requestAnimationFrame(step);
       }
     };
 
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isIntersecting = entries[0]?.isIntersecting ?? true;
+        if (isIntersecting) {
+          refreshRect();
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0 }
+    );
+    intersectionObserver.observe(parent);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    const handleScroll = () => {
+      if (isIntersecting) refreshRect();
+    };
+
     const handlePointerEnter = (e: PointerEvent) => {
-      const rect = parent.getBoundingClientRect();
+      const rect = refreshRect();
       if (rect.width === 0 || rect.height === 0) return;
       const nx = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / rect.width));
       const ny = Math.max(0.02, Math.min(0.98, (e.clientY - rect.top) / rect.height));
@@ -215,7 +264,7 @@ export function WaterRippleSurface({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = parent.getBoundingClientRect();
+      const rect = cachedRect;
       if (rect.width === 0 || rect.height === 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
@@ -235,21 +284,24 @@ export function WaterRippleSurface({
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      const rect = parent.getBoundingClientRect();
+      const rect = refreshRect();
       if (rect.width === 0 || rect.height === 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
       dropRipple(nx, ny, 6, subtle ? 240 : 320);
     };
 
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     parent.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     parent.addEventListener('pointermove', handlePointerMove, { passive: true });
     parent.addEventListener('pointerdown', handlePointerDown, { passive: true });
 
     let ambientTimer: number | undefined;
-    if (ambient) {
+    if (ambient && !isCoarsePointer) {
       dropRipple(0.24, 0.5, 6, 220);
       ambientTimer = window.setInterval(() => {
+        if (!isIntersecting || document.hidden) return;
         if (performance.now() - lastMoveTime > 2000) {
           dropRipple(
             0.14 + Math.random() * 0.72,
@@ -262,9 +314,12 @@ export function WaterRippleSurface({
     }
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
       if (ambientTimer) clearInterval(ambientTimer);
       observer.disconnect();
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('scroll', handleScroll, { capture: true });
       parent.removeEventListener('pointerenter', handlePointerEnter);
       parent.removeEventListener('pointermove', handlePointerMove);
       parent.removeEventListener('pointerdown', handlePointerDown);

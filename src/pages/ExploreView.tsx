@@ -87,7 +87,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
                     handlePlayCollection(col.trackIds);
                   }}
                   aria-label={`Play ${col.title}`}
-                  className="absolute bottom-3 right-3 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+                  className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 opacity-90 shadow-lg transition-all duration-200 sm:h-11 sm:w-11 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
                 >
                   <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </button>

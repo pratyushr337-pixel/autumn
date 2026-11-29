@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   Heart,
   ListPlus,
@@ -23,7 +23,7 @@ interface TrackRowProps {
   showAlbum?: boolean;
 }
 
-export function TrackRow({
+export const TrackRow = memo(function TrackRow({
   track,
   index,
   contextQueue,
@@ -49,7 +49,7 @@ export function TrackRow({
 
   return (
     <div
-      className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 ${
+      className={`group relative flex items-center gap-2 rounded-lg px-2 py-2 transition-colors duration-150 sm:gap-3 sm:px-3 ${
         isCurrent
           ? 'bg-white/[0.06]'
           : 'hover:bg-white/[0.04]'
@@ -60,7 +60,7 @@ export function TrackRow({
         type="button"
         onClick={handlePlay}
         aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
-        className="flex h-10 w-8 shrink-0 items-center justify-center rounded text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        className="flex h-10 w-7 shrink-0 items-center justify-center rounded text-zinc-400 sm:w-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
         {isCurrent && isPlaying ? (
           <>
@@ -87,12 +87,14 @@ export function TrackRow({
       <button
         type="button"
         onClick={handlePlay}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none"
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3 focus-visible:outline-none"
       >
         <img
           src={track.coverUrl}
           alt={track.albumTitle}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           className="h-10 w-10 shrink-0 rounded-md border border-white/[0.08] object-cover"
         />
         <div className="min-w-0 flex-1">
@@ -120,12 +122,12 @@ export function TrackRow({
       )}
 
       {/* Actions + Tabular Duration */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         <button
           type="button"
           onClick={() => void toggleFavorite(track.id)}
           aria-label={liked ? `Remove ${track.title} from favorites` : `Like ${track.title}`}
-          className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 ${
+          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 ${
             liked
               ? 'text-[#dfff00] hover:bg-[#dfff00]/12'
               : 'text-[#dfff00]/70 opacity-80 hover:bg-[#dfff00]/12 hover:text-[#dfff00] group-hover:opacity-100'
@@ -134,7 +136,7 @@ export function TrackRow({
           <Heart className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} />
         </button>
 
-        <span className="font-mono-tabular w-12 text-right text-xs text-zinc-400">
+        <span className="font-mono-tabular w-10 text-right text-[11px] text-zinc-400 sm:w-12 sm:text-xs">
           {formatTime(track.duration)}
         </span>
 
@@ -143,7 +145,7 @@ export function TrackRow({
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={`More options for ${track.title}`}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
@@ -208,4 +210,4 @@ export function TrackRow({
       </div>
     </div>
   );
-}
+});

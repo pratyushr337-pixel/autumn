@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
 import { Disc3, Pause, Play } from 'lucide-react';
 
 interface ArtworkCardProps {
@@ -14,7 +14,7 @@ interface ArtworkCardProps {
   sizeClass?: string;
 }
 
-export function ArtworkCard({
+export const ArtworkCard = memo(function ArtworkCard({
   src,
   alt,
   title,
@@ -27,29 +27,33 @@ export function ArtworkCard({
   sizeClass = 'aspect-square w-full',
 }: ArtworkCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: -y * 7,
-      ry: x * 7,
-    });
+    el.style.transform = `perspective(700px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
+    if (cardRef.current) {
+      cardRef.current.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg)';
+    }
   };
 
   return (
     <div
+      ref={cardRef}
       onClick={onCardClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
-        transform: `perspective(700px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+        transform: 'perspective(700px) rotateX(0deg) rotateY(0deg)',
         transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
       className={`shadow-burgundy group relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#4c182b] ${sizeClass} ${
@@ -62,6 +66,7 @@ export function ArtworkCard({
           alt={alt}
           referrerPolicy="no-referrer"
           loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
@@ -95,10 +100,10 @@ export function ArtworkCard({
             onPlayClick(e);
           }}
           aria-label={isCurrent && isPlaying ? `Pause ${title}` : `Play ${title}`}
-          className={`absolute bottom-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 shadow-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+          className={`absolute bottom-2.5 right-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 shadow-lg transition-all duration-200 sm:bottom-3 sm:right-3 sm:h-11 sm:w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
             isCurrent
               ? 'translate-y-0 opacity-100'
-              : 'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
+              : 'translate-y-0 opacity-90 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100'
           }`}
         >
           {isCurrent && isPlaying ? (
@@ -110,4 +115,4 @@ export function ArtworkCard({
       )}
     </div>
   );
-}
+});

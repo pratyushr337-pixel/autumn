@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { LogOut, User as UserIcon, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -9,22 +9,59 @@ import type { RouteState } from './types/navigation';
 import { Sidebar } from './components/Sidebar';
 import { MobileNav } from './components/MobileNav';
 import { PlayerBar } from './components/PlayerBar';
-import { NowPlayingOverlay } from './components/NowPlayingOverlay';
-import { QueueDrawer } from './components/QueueDrawer';
 import { InteractiveBackground } from './components/InteractiveBackground';
-import {
-  AddToPlaylistModal,
-  PlaylistFormModal,
-  ShortcutsModal,
-} from './components/Modals';
 import { HomeView } from './pages/HomeView';
-import { SearchView } from './pages/SearchView';
-import { ExploreView } from './pages/ExploreView';
-import { LibraryView } from './pages/LibraryView';
-import { PlaylistsView } from './pages/PlaylistsView';
-import { PlaylistDetailView } from './pages/PlaylistDetailView';
-import { FavoritesView } from './pages/FavoritesView';
-import { AlbumDetailView } from './pages/AlbumDetailView';
+
+const NowPlayingOverlay = lazy(() =>
+  import('./components/NowPlayingOverlay').then((m) => ({ default: m.NowPlayingOverlay }))
+);
+const QueueDrawer = lazy(() =>
+  import('./components/QueueDrawer').then((m) => ({ default: m.QueueDrawer }))
+);
+const AddToPlaylistModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.AddToPlaylistModal }))
+);
+const PlaylistFormModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.PlaylistFormModal }))
+);
+const ShortcutsModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ShortcutsModal }))
+);
+const SearchView = lazy(() =>
+  import('./pages/SearchView').then((m) => ({ default: m.SearchView }))
+);
+const ExploreView = lazy(() =>
+  import('./pages/ExploreView').then((m) => ({ default: m.ExploreView }))
+);
+const LibraryView = lazy(() =>
+  import('./pages/LibraryView').then((m) => ({ default: m.LibraryView }))
+);
+const PlaylistsView = lazy(() =>
+  import('./pages/PlaylistsView').then((m) => ({ default: m.PlaylistsView }))
+);
+const PlaylistDetailView = lazy(() =>
+  import('./pages/PlaylistDetailView').then((m) => ({ default: m.PlaylistDetailView }))
+);
+const FavoritesView = lazy(() =>
+  import('./pages/FavoritesView').then((m) => ({ default: m.FavoritesView }))
+);
+const AlbumDetailView = lazy(() =>
+  import('./pages/AlbumDetailView').then((m) => ({ default: m.AlbumDetailView }))
+);
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-6 pb-8 animate-pulse" aria-busy="true" aria-label="Loading view">
+      <div className="h-8 w-48 rounded-lg bg-[#4c182b]/60" />
+      <div className="h-56 w-full rounded-2xl border border-white/[0.06] bg-[#4c182b]/45" />
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="aspect-square rounded-xl bg-[#4c182b]/40" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function AutumnShell() {
   const { user, authLoading, authError, signInWithGoogle, signOut, clearAuthError } =
@@ -32,12 +69,11 @@ function AutumnShell() {
   const { libraryError, dismissError, toggleFavorite } = useLibrary();
   const {
     currentTrack,
-    currentTime,
     isNowPlayingOpen,
     togglePlayPause,
     nextTrack,
     previousTrack,
-    seek,
+    seekBy,
     toggleMute,
     toggleShuffle,
     cycleRepeatMode,
@@ -74,10 +110,10 @@ function AutumnShell() {
         previousTrack();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        seek(currentTime + 10);
+        seekBy(10);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        seek(currentTime - 10);
+        seekBy(-10);
       } else if (e.key === 'm' || e.key === 'M') {
         toggleMute();
       } else if (e.key === 's' || e.key === 'S') {
@@ -108,8 +144,7 @@ function AutumnShell() {
     togglePlayPause,
     nextTrack,
     previousTrack,
-    seek,
-    currentTime,
+    seekBy,
     toggleMute,
     toggleShuffle,
     cycleRepeatMode,
@@ -150,10 +185,10 @@ function AutumnShell() {
       />
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-32 md:pb-24">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-36 md:pb-28">
         {/* Top Utility Header */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#3a1120]/65 px-4 backdrop-blur-xl md:h-16 md:px-8">
-          <div className="flex items-center gap-3 md:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#3a1120]/65 px-4 backdrop-blur-xl md:h-16 md:px-8">
+          <div className="flex shrink-0 items-center gap-3 md:hidden">
             <button
               type="button"
               onClick={() => setRoute({ section: 'home' })}
@@ -174,23 +209,23 @@ function AutumnShell() {
             {route.section === 'playlist' && 'Playlist'}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             {user ? (
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   {user.photoURL ? (
                     <img
                       src={user.photoURL}
                       alt={user.displayName ?? 'Profile'}
                       referrerPolicy="no-referrer"
-                      className="h-7 w-7 rounded-full border border-[#f4b6c2]/35 object-cover"
+                      className="h-7 w-7 shrink-0 rounded-full border border-[#f4b6c2]/35 object-cover"
                     />
                   ) : (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f4b6c2]/15 text-[#f4b6c2]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f4b6c2]/15 text-[#f4b6c2]">
                       <UserIcon className="h-3.5 w-3.5" />
                     </span>
                   )}
-                  <span className="hidden text-xs font-medium text-[#f7cad0] sm:inline">
+                  <span className="hidden max-w-[140px] truncate text-xs font-medium text-[#f7cad0] sm:inline md:max-w-[220px]">
                     {user.displayName || user.email}
                   </span>
                 </div>
@@ -199,7 +234,7 @@ function AutumnShell() {
                   onClick={() => void signOut()}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#f4b6c2]/25 bg-[#f4b6c2]/10 text-[#f4b6c2] transition-colors hover:bg-[#f4b6c2]/20 hover:text-[#f9bec7]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f4b6c2]/25 bg-[#f4b6c2]/10 text-[#f4b6c2] transition-colors hover:bg-[#f4b6c2]/20 hover:text-[#f9bec7]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -209,7 +244,7 @@ function AutumnShell() {
                 type="button"
                 disabled={authLoading}
                 onClick={() => void signInWithGoogle()}
-                className="rounded-lg border border-[#f4b6c2]/35 bg-[#f4b6c2]/12 px-3.5 py-1.5 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-[#f4b6c2]/22 hover:text-[#f9bec7] whitespace-nowrap disabled:opacity-50"
+                className="shrink-0 rounded-lg border border-[#f4b6c2]/35 bg-[#f4b6c2]/12 px-3.5 py-1.5 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-[#f4b6c2]/22 hover:text-[#f9bec7] whitespace-nowrap disabled:opacity-50"
               >
                 {authLoading ? 'Signing in...' : 'Sign in'}
               </button>
@@ -237,98 +272,104 @@ function AutumnShell() {
 
         {/* Active Page Viewport */}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 md:px-8 md:pt-8">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${route.section}-${route.id ?? ''}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {route.section === 'home' && (
-                <HomeView
-                  onNavigate={setRoute}
-                  onQuickSearch={handleQuickSearch}
-                />
-              )}
-              {route.section === 'search' && (
-                <SearchView
-                  initialQuery={searchQuery}
-                  onNavigate={setRoute}
-                  onOpenAddToPlaylist={setAddToPlaylistTrack}
-                />
-              )}
-              {route.section === 'explore' && (
-                <ExploreView onOpenAddToPlaylist={setAddToPlaylistTrack} />
-              )}
-              {route.section === 'library' && (
-                <LibraryView
-                  onNavigate={setRoute}
-                  onCreatePlaylist={handleCreatePlaylist}
-                  onOpenAddToPlaylist={setAddToPlaylistTrack}
-                />
-              )}
-              {route.section === 'playlists' && (
-                <PlaylistsView
-                  onNavigate={setRoute}
-                  onCreatePlaylist={handleCreatePlaylist}
-                  onEditPlaylist={handleEditPlaylist}
-                />
-              )}
-              {route.section === 'playlist' &&
-                typeof route.id === 'number' && (
-                  <PlaylistDetailView
-                    playlistId={route.id}
+          <Suspense fallback={<PageSkeleton />}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${route.section}-${route.id ?? ''}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {route.section === 'home' && (
+                  <HomeView
                     onNavigate={setRoute}
-                    onEditPlaylist={handleEditPlaylist}
+                    onQuickSearch={handleQuickSearch}
+                  />
+                )}
+                {route.section === 'search' && (
+                  <SearchView
+                    initialQuery={searchQuery}
+                    onNavigate={setRoute}
                     onOpenAddToPlaylist={setAddToPlaylistTrack}
                   />
                 )}
-              {route.section === 'favorites' && (
-                <FavoritesView
-                  onNavigate={setRoute}
-                  onOpenAddToPlaylist={setAddToPlaylistTrack}
-                />
-              )}
-              {route.section === 'album' && typeof route.id === 'string' && (
-                <AlbumDetailView
-                  albumId={route.id}
-                  onNavigate={setRoute}
-                  onOpenAddToPlaylist={setAddToPlaylistTrack}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+                {route.section === 'explore' && (
+                  <ExploreView onOpenAddToPlaylist={setAddToPlaylistTrack} />
+                )}
+                {route.section === 'library' && (
+                  <LibraryView
+                    onNavigate={setRoute}
+                    onCreatePlaylist={handleCreatePlaylist}
+                    onOpenAddToPlaylist={setAddToPlaylistTrack}
+                  />
+                )}
+                {route.section === 'playlists' && (
+                  <PlaylistsView
+                    onNavigate={setRoute}
+                    onCreatePlaylist={handleCreatePlaylist}
+                    onEditPlaylist={handleEditPlaylist}
+                  />
+                )}
+                {route.section === 'playlist' &&
+                  typeof route.id === 'number' && (
+                    <PlaylistDetailView
+                      playlistId={route.id}
+                      onNavigate={setRoute}
+                      onEditPlaylist={handleEditPlaylist}
+                      onOpenAddToPlaylist={setAddToPlaylistTrack}
+                    />
+                  )}
+                {route.section === 'favorites' && (
+                  <FavoritesView
+                    onNavigate={setRoute}
+                    onOpenAddToPlaylist={setAddToPlaylistTrack}
+                  />
+                )}
+                {route.section === 'album' && typeof route.id === 'string' && (
+                  <AlbumDetailView
+                    albumId={route.id}
+                    onNavigate={setRoute}
+                    onOpenAddToPlaylist={setAddToPlaylistTrack}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </Suspense>
         </main>
       </div>
 
-      {/* Persistent Global Player Bar & Mobile Nav */}
-      <PlayerBar />
-      <MobileNav route={route} onNavigate={setRoute} />
+      {/* Persistent Global Player Bar & Mobile Nav Dock */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-col md:contents">
+        <PlayerBar />
+        <MobileNav route={route} onNavigate={setRoute} />
+      </div>
 
-      {/* Full-Screen Now Playing + Web Audio Visualizer */}
-      <NowPlayingOverlay onOpenAddToPlaylist={setAddToPlaylistTrack} />
+      <Suspense fallback={null}>
+        {/* Full-Screen Now Playing + Web Audio Visualizer */}
+        <NowPlayingOverlay onOpenAddToPlaylist={setAddToPlaylistTrack} />
 
-      {/* Queue & Recently Played Drawer */}
-      <QueueDrawer />
+        {/* Queue & Recently Played Drawer */}
+        <QueueDrawer />
 
-      {/* Modals */}
-      <PlaylistFormModal
-        open={playlistModalOpen}
-        initialPlaylist={editingPlaylist}
-        onClose={() => setPlaylistModalOpen(false)}
-        onCreated={(pl) => setRoute({ section: 'playlist', id: pl.id })}
-      />
+        {/* Modals */}
+        <PlaylistFormModal
+          open={playlistModalOpen}
+          initialPlaylist={editingPlaylist}
+          onClose={() => setPlaylistModalOpen(false)}
+          onCreated={(pl) => setRoute({ section: 'playlist', id: pl.id })}
+        />
 
-      <AddToPlaylistModal
-        track={addToPlaylistTrack}
-        onClose={() => setAddToPlaylistTrack(null)}
-      />
+        <AddToPlaylistModal
+          track={addToPlaylistTrack}
+          onClose={() => setAddToPlaylistTrack(null)}
+        />
 
-      <ShortcutsModal
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-      />
+        <ShortcutsModal
+          open={shortcutsOpen}
+          onClose={() => setShortcutsOpen(false)}
+        />
+      </Suspense>
     </div>
   );
 }

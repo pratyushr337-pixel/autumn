@@ -66,7 +66,7 @@ export function PlaylistFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="playlist-modal-title"
-        className="shadow-burgundy w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
+        className="shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
       >
         <div className="flex items-center justify-between">
           <h3
@@ -203,7 +203,7 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-to-playlist-title"
-        className="shadow-burgundy w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
+        className="shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
       >
         <div className="flex items-center justify-between">
           <div className="min-w-0">
@@ -325,7 +325,7 @@ export function ShortcutsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-title"
-        className="shadow-burgundy w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
+        className="shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
       >
         <div className="flex items-center justify-between">
           <h3
