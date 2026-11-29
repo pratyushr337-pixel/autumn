@@ -283,19 +283,10 @@ export function WaterRippleSurface({
       }
     };
 
-    const handlePointerDown = (e: PointerEvent) => {
-      const rect = refreshRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const nx = (e.clientX - rect.left) / rect.width;
-      const ny = (e.clientY - rect.top) / rect.height;
-      dropRipple(nx, ny, 6, subtle ? 240 : 320);
-    };
-
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     parent.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     parent.addEventListener('pointermove', handlePointerMove, { passive: true });
-    parent.addEventListener('pointerdown', handlePointerDown, { passive: true });
 
     let ambientTimer: number | undefined;
     if (ambient && !isCoarsePointer) {
@@ -322,7 +313,6 @@ export function WaterRippleSurface({
       window.removeEventListener('scroll', handleScroll, { capture: true });
       parent.removeEventListener('pointerenter', handlePointerEnter);
       parent.removeEventListener('pointermove', handlePointerMove);
-      parent.removeEventListener('pointerdown', handlePointerDown);
     };
   }, [accentColor, ambient, subtle]);
 

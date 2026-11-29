@@ -12,8 +12,6 @@ export function InteractiveBackground({
   const matrixLayerRef = useRef<HTMLDivElement | null>(null);
   const highlightLayerRef = useRef<HTMLDivElement | null>(null);
   const glowLayerRef = useRef<HTMLDivElement | null>(null);
-  const pulsePoolRef = useRef<(HTMLDivElement | null)[]>([]);
-  const pulseIdxRef = useRef(0);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -31,67 +29,16 @@ export function InteractiveBackground({
     let viewportH = window.innerHeight;
     let isHovering = false;
     let lastTouchTime = 0;
-    let lastPulseTime = 0;
     let lastDrawTime = 0;
     let rafId = 0;
     let tick = 0;
     let isDisposed = false;
 
-    const triggerTouchBloom = (clientX: number, clientY: number) => {
-      if (prefersReducedMotion) return;
-      const now = performance.now();
-      if (now - lastPulseTime < 90) return;
-      lastPulseTime = now;
-
-      const pool = pulsePoolRef.current;
-      const el = pool[pulseIdxRef.current % pool.length];
-      pulseIdxRef.current += 1;
-      if (!el) return;
-
-      const size = isCoarsePointer ? 240 : 280;
-      const half = size / 2;
-      el.style.width = `${size}px`;
-      el.style.height = `${size}px`;
-      el.style.left = `${clientX - half}px`;
-      el.style.top = `${clientY - half}px`;
-
-      el.getAnimations().forEach((a) => a.cancel());
-      el.animate(
-        [
-          {
-            transform: 'translate3d(0, 0, 0) scale(0.18)',
-            opacity: 0.9,
-          },
-          {
-            transform: 'translate3d(0, 0, 0) scale(0.85)',
-            opacity: 0.45,
-            offset: 0.45,
-          },
-          {
-            transform: 'translate3d(0, 0, 0) scale(1.45)',
-            opacity: 0,
-          },
-        ],
-        {
-          duration: 720,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          fill: 'forwards',
-        }
-      );
-    };
-
-    const updateTargetFromPoint = (
-      clientX: number,
-      clientY: number,
-      spawnBloom: boolean
-    ) => {
+    const updateTargetFromPoint = (clientX: number, clientY: number) => {
       if (viewportW === 0 || viewportH === 0) return;
       targetX = Math.max(0, Math.min(1, clientX / viewportW));
       targetY = Math.max(0, Math.min(1, clientY / viewportH));
       lastTouchTime = performance.now();
-      if (spawnBloom) {
-        triggerTouchBloom(clientX, clientY);
-      }
     };
 
     const handleResize = () => {
@@ -102,24 +49,8 @@ export function InteractiveBackground({
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') {
         isHovering = true;
+        updateTargetFromPoint(e.clientX, e.clientY);
       }
-      updateTargetFromPoint(e.clientX, e.clientY, false);
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      updateTargetFromPoint(e.clientX, e.clientY, true);
-    };
-
-    const handleTouchStart = (e: TouchEvent) => {
-      const touch = e.touches[0];
-      if (!touch) return;
-      updateTargetFromPoint(touch.clientX, touch.clientY, true);
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      const touch = e.touches[0];
-      if (!touch) return;
-      updateTargetFromPoint(touch.clientX, touch.clientY, true);
     };
 
     const handlePointerLeave = () => {
@@ -130,9 +61,6 @@ export function InteractiveBackground({
 
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
 
     const animate = (now: number) => {
@@ -234,9 +162,6 @@ export function InteractiveBackground({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('mouseleave', handlePointerLeave);
     };
   }, []);
@@ -331,23 +256,7 @@ export function InteractiveBackground({
         }}
       />
 
-      {/* Layer 5: GPU-composited touch/tap blush-pink bloom rings */}
-      {[0, 1, 2].map((idx) => (
-        <div
-          key={idx}
-          ref={(el) => {
-            pulsePoolRef.current[idx] = el;
-          }}
-          className="pointer-events-none absolute rounded-full opacity-0 will-change-transform"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(244, 182, 194, 0.34) 0%, rgba(247, 202, 208, 0.18) 38%, rgba(223, 255, 0, 0.08) 62%, transparent 72%)',
-            boxShadow: 'inset 0 0 28px rgba(244, 182, 194, 0.45)',
-          }}
-        />
-      ))}
-
-      {/* Layer 6: Subtle track-linked ambient wash + legibility vignette */}
+      {/* Layer 5: Subtle track-linked ambient wash + legibility vignette */}
       <div
         className="absolute inset-0 transition-all duration-1000"
         style={{
