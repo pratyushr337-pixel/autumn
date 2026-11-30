@@ -51,7 +51,7 @@ export function LibraryView({
         <button
           type="button"
           onClick={onCreatePlaylist}
-          className="flex items-center gap-2 self-start rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
+          className="flex items-center gap-2 self-start rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           <span>New Playlist</span>
@@ -60,7 +60,7 @@ export function LibraryView({
 
       {/* Account Cloud Sync Card */}
       {!user && (
-        <div className="ios-glass-surface shadow-burgundy relative flex flex-col gap-4 overflow-hidden rounded-none border p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent p-5 sm:flex-row sm:items-center sm:justify-between">
           <WaterRippleSurface />
           <div className="relative z-10">
             <h2 className="font-display text-base font-semibold text-white">
@@ -74,7 +74,7 @@ export function LibraryView({
             type="button"
             disabled={authLoading}
             onClick={() => void signInWithGoogle()}
-            className="ios-glass relative z-10 shrink-0 rounded-none border px-4 py-2.5 text-xs font-semibold text-white transition-all whitespace-nowrap disabled:opacity-50"
+            className="relative z-10 shrink-0 rounded-full border border-white/[0.14] bg-transparent px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.06] whitespace-nowrap disabled:opacity-50"
           >
             {authLoading ? 'Connecting...' : 'Sign in with Google'}
           </button>
@@ -118,7 +118,7 @@ export function LibraryView({
                   className="shadow-burgundy relative flex aspect-square flex-col justify-between overflow-hidden rounded-xl border border-white/[0.1] p-4"
                   style={{
                     background:
-                      'radial-gradient(circle at 20% 20%, rgba(244, 182, 194, 0.35), #471628 72%)',
+                      'radial-gradient(circle at 20% 20%, rgba(244, 182, 194, 0.35), #340c1b 72%)',
                   }}
                 >
                   <WaterRippleSurface />
@@ -199,7 +199,7 @@ export function LibraryView({
                 <button
                   type="button"
                   onClick={onCreatePlaylist}
-                  className="ios-glass-surface shadow-burgundy-sm relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-none border border-dashed border-[#f4b6c2]/30 p-4 text-center text-[#f4b6c2]/80 transition-colors hover:border-white/35 hover:text-[#f9bec7]"
+                  className="relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-white/[0.16] bg-transparent p-4 text-center text-[#f4b6c2]/80 transition-colors hover:border-white/30 hover:text-[#f9bec7]"
                 >
                   <WaterRippleSurface />
                   <ListMusic className="relative z-10 h-6 w-6" />
@@ -215,14 +215,14 @@ export function LibraryView({
               Recently Played
             </h2>
             {recentTracks.length === 0 ? (
-              <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border p-8 text-center">
+              <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent p-8 text-center">
                 <WaterRippleSurface />
                 <p className="relative z-10 text-sm text-[#f4b6c2]/80">
                   Play any track to start building your listening history.
                 </p>
               </div>
             ) : (
-              <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
+              <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-transparent p-2">
                 {recentTracks.map((track, idx) => (
                   <TrackRow
                     key={track.id}

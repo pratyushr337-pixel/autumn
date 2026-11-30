@@ -56,7 +56,7 @@ export const ArtworkCard = memo(function ArtworkCard({
         transform: 'perspective(700px) rotateX(0deg) rotateY(0deg)',
         transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
-      className={`shadow-burgundy group relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#4c182b] ${sizeClass} ${
+      className={`shadow-burgundy group relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#380e1e] ${sizeClass} ${
         onCardClick ? 'cursor-pointer' : ''
       }`}
     >
@@ -74,7 +74,7 @@ export const ArtworkCard = memo(function ArtworkCard({
         <div
           className="flex h-full w-full flex-col items-center justify-center p-4 text-center"
           style={{
-            background: `radial-gradient(circle at 30% 25%, ${accentColor}40, #4c182b 75%)`,
+            background: `radial-gradient(circle at 30% 25%, ${accentColor}40, #380e1e 75%)`,
           }}
         >
           <Disc3 className="mb-2 h-10 w-10 text-[#f4b6c2]/70" />

@@ -49,7 +49,7 @@ export const TrackRow = memo(function TrackRow({
 
   return (
     <div
-      className={`group relative flex items-center gap-2 rounded-none px-2 py-2 transition-colors duration-150 sm:gap-3 sm:px-3 ${
+      className={`group relative flex items-center gap-2 rounded-xl px-2 py-2 transition-colors duration-150 sm:gap-3 sm:px-3 ${
         isCurrent
           ? 'bg-white/[0.06]'
           : 'hover:bg-white/[0.04]'
@@ -60,7 +60,7 @@ export const TrackRow = memo(function TrackRow({
         type="button"
         onClick={handlePlay}
         aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
-        className="flex h-10 w-7 shrink-0 items-center justify-center rounded-none text-[#f4b6c2]/80 sm:w-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        className="flex h-10 w-7 shrink-0 items-center justify-center rounded-md text-[#f4b6c2]/80 sm:w-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
         {isCurrent && isPlaying ? (
           <>
@@ -127,7 +127,7 @@ export const TrackRow = memo(function TrackRow({
           type="button"
           onClick={() => void toggleFavorite(track.id)}
           aria-label={liked ? `Remove ${track.title} from favorites` : `Like ${track.title}`}
-          className={`flex h-8 w-8 items-center justify-center rounded-none transition-colors sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 ${
+          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 ${
             liked
               ? 'text-[#dfff00] hover:bg-[#dfff00]/12'
               : 'text-[#dfff00]/70 opacity-80 hover:bg-[#dfff00]/12 hover:text-[#dfff00] group-hover:opacity-100'
@@ -145,7 +145,7 @@ export const TrackRow = memo(function TrackRow({
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={`More options for ${track.title}`}
-            className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#f4b6c2]/80 transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] sm:h-9 sm:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
@@ -156,14 +156,14 @@ export const TrackRow = memo(function TrackRow({
                 className="fixed inset-0 z-30"
                 onClick={() => setMenuOpen(false)}
               />
-              <div className="shadow-burgundy absolute right-0 top-10 z-40 w-48 rounded-none border border-white/[0.1] bg-[#521a2f] p-1.5">
+              <div className="shadow-burgundy absolute right-0 top-10 z-40 w-48 rounded-xl border border-white/[0.1] bg-[#3c1021] p-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     playNextInQueue(track);
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-none px-3 py-2 text-left text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.07]"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.07]"
                 >
                   <Play className="h-3.5 w-3.5 text-[#f4b6c2]/80" />
                   <span>Play next</span>
@@ -174,7 +174,7 @@ export const TrackRow = memo(function TrackRow({
                     addToQueue(track);
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-none px-3 py-2 text-left text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.07]"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.07]"
                 >
                   <ListPlus className="h-3.5 w-3.5 text-[#f4b6c2]/80" />
                   <span>Add to queue</span>
@@ -185,7 +185,7 @@ export const TrackRow = memo(function TrackRow({
                     onOpenAddToPlaylist(track);
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-none px-3 py-2 text-left text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.07]"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.07]"
                 >
                   <Plus className="h-3.5 w-3.5 text-[#f4b6c2]/80" />
                   <span>Add to playlist</span>
@@ -197,7 +197,7 @@ export const TrackRow = memo(function TrackRow({
                       onRemoveFromPlaylist(track.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-none px-3 py-2 text-left text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/10"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Remove from playlist</span>

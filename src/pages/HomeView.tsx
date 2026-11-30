@@ -115,7 +115,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           onSubmit={handleSearchSubmit}
           className="relative w-full sm:max-w-xs"
         >
-          <div className="ios-glass-surface ios-glass-search relative z-10 overflow-hidden rounded-none border transition-colors duration-300">
+          <div className="ios-glass-surface ios-glass-search relative z-10 overflow-hidden rounded-xl border transition-colors duration-300">
             <WaterRippleSurface subtle />
             <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#f4b6c2]" />
             <input
@@ -133,7 +133,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
       {/* Featured Album Hero */}
       <section
         aria-label="Featured Release"
-        className="ios-glass-surface relative overflow-hidden rounded-none border p-4 sm:p-8"
+        className="ios-glass-surface relative overflow-hidden rounded-2xl border p-4 sm:p-8"
       >
         {/* Interactive cursor-reactive water ripple simulation */}
         <WaterRippleSurface accentColor={featuredAlbum.accentColor} ambient />
@@ -216,7 +216,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => setNowPlayingOpen(true)}
-                className="ios-glass flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium text-[#f7cad0] transition-all whitespace-nowrap"
+                className="flex items-center gap-2 rounded-full border border-white/[0.14] bg-transparent px-5 py-2.5 text-sm font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.06] hover:text-white whitespace-nowrap"
               >
                 <AudioWaveform className="h-4 w-4" />
                 <span>Visualizer</span>
@@ -263,10 +263,10 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                   onClick={() =>
                     active ? togglePlayPause() : playTrack(track)
                   }
-                  className={`ios-glass-surface group flex items-center gap-3 rounded-xl border p-2 text-left transition-all duration-200 ${
+                  className={`group flex items-center gap-3 rounded-xl border bg-transparent p-2 text-left transition-colors duration-200 ${
                     active
-                      ? 'border-white/[0.3]'
-                      : 'hover:border-white/[0.26]'
+                      ? 'border-white/[0.22] bg-white/[0.04]'
+                      : 'border-white/[0.08] hover:border-white/[0.16] hover:bg-white/[0.03]'
                   }`}
                 >
                   <img

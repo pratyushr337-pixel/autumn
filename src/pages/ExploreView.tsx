@@ -114,10 +114,10 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
                 key={m}
                 type="button"
                 onClick={() => setMood(m)}
-                className={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   mood === m
                     ? 'bg-white text-zinc-950'
-                    : 'ios-glass border text-[#f4b6c2]'
+                    : 'border border-white/[0.1] bg-transparent text-[#f4b6c2] hover:border-white/20 hover:text-[#f9bec7]'
                 }`}
               >
                 {m}
@@ -135,7 +135,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
               onChange={(e) =>
                 setSortBy(e.target.value as 'featured' | 'bpm' | 'duration')
               }
-              className="ios-glass rounded-none border px-2.5 py-1.5 text-xs text-[#f7cad0] focus:border-white/30 focus:outline-none"
+              className="rounded-lg border border-white/[0.1] bg-[#280915] px-2.5 py-1.5 text-xs text-[#f7cad0] focus:border-white/30 focus:outline-none"
             >
               <option value="featured">Curated Order</option>
               <option value="bpm">Tempo (BPM)</option>
@@ -144,7 +144,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
           </div>
         </div>
 
-        <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
+        <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-transparent p-2">
           {filteredTracks.map((track, idx) => (
             <TrackRow
               key={track.id}

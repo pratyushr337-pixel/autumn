@@ -27,7 +27,7 @@ export function FavoritesView({
 
   return (
     <div className="space-y-8 pb-8">
-      <div className="ios-glass-surface shadow-burgundy relative flex flex-col gap-6 overflow-hidden rounded-none border p-6 sm:flex-row sm:items-end sm:p-8">
+      <div className="relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent p-6 sm:flex-row sm:items-end sm:p-8">
         <WaterRippleSurface ambient />
         <div
           className="pointer-events-none absolute inset-0"
@@ -41,7 +41,7 @@ export function FavoritesView({
           className="relative z-10 flex h-36 w-36 shrink-0 items-center justify-center rounded-xl border border-white/[0.12] sm:h-44 sm:w-44"
           style={{
             background:
-              'radial-gradient(circle at 30% 30%, rgba(244, 182, 194, 0.4), #471628 78%)',
+              'radial-gradient(circle at 30% 30%, rgba(244, 182, 194, 0.4), #340c1b 78%)',
           }}
         >
           <Heart className="h-14 w-14 fill-[#f4b6c2] text-[#f4b6c2]" />
@@ -92,7 +92,7 @@ export function FavoritesView({
                   );
                   playTrack(shuffled[0], shuffled);
                 }}
-                className="ios-glass flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-medium text-[#f7cad0] transition-all whitespace-nowrap"
+                className="flex items-center gap-2 rounded-full border border-white/[0.14] bg-transparent px-4 py-2.5 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.06] hover:text-white whitespace-nowrap"
               >
                 <Shuffle className="h-3.5 w-3.5" />
                 <span>Shuffle</span>
@@ -103,7 +103,7 @@ export function FavoritesView({
       </div>
 
       {favoriteTracks.length === 0 ? (
-        <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border border-dashed border-[#f4b6c2]/30 px-6 py-16 text-center">
+        <div className="relative overflow-hidden rounded-2xl border border-dashed border-white/[0.16] bg-transparent px-6 py-16 text-center">
           <WaterRippleSurface />
           <p className="font-display relative z-10 text-lg font-semibold text-white">
             No liked tracks yet
@@ -114,13 +114,13 @@ export function FavoritesView({
           <button
             type="button"
             onClick={() => onNavigate({ section: 'explore' })}
-            className="relative z-10 mt-5 rounded-none bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
+            className="relative z-10 mt-5 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
           >
             Explore Catalog
           </button>
         </div>
       ) : (
-        <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
+        <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-transparent p-2">
           {favoriteTracks.map((track, idx) => (
             <TrackRow
               key={track.id}

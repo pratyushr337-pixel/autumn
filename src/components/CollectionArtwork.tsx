@@ -24,7 +24,7 @@ export function CollectionArtwork({
   if (uniqueCovers.length >= 4) {
     return (
       <div
-        className={`shadow-burgundy relative grid grid-cols-2 grid-rows-2 overflow-hidden rounded-xl border border-white/[0.08] bg-[#4c182b] ${className}`}
+        className={`shadow-burgundy relative grid grid-cols-2 grid-rows-2 overflow-hidden rounded-xl border border-white/[0.08] bg-[#380e1e] ${className}`}
       >
         <WaterRippleSurface accentColor={accentColor} />
         {uniqueCovers.slice(0, 4).map((url, idx) => (
@@ -44,7 +44,7 @@ export function CollectionArtwork({
     <div
       className={`shadow-burgundy relative flex flex-col justify-between overflow-hidden rounded-xl border border-white/[0.08] p-4 ${className}`}
       style={{
-        background: `radial-gradient(circle at 80% 18%, ${accentColor}38, #471628 72%)`,
+        background: `radial-gradient(circle at 80% 18%, ${accentColor}38, #340c1b 72%)`,
       }}
     >
       <WaterRippleSurface accentColor={accentColor} />

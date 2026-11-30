@@ -42,15 +42,15 @@ export function QueueDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="ios-glass-sidebar fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-sm flex-col border-l pb-[env(safe-area-inset-bottom)] shadow-2xl"
+            className="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-sm flex-col border-l border-white/[0.08] bg-[#200610]/95 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop-blur-xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-              <div className="ios-glass flex items-center gap-1 rounded-none border p-1">
+              <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] p-1">
                 <button
                   type="button"
                   onClick={() => setTab('queue')}
-                  className={`flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     tab === 'queue'
                       ? 'bg-white text-zinc-950'
                       : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
@@ -62,7 +62,7 @@ export function QueueDrawer() {
                 <button
                   type="button"
                   onClick={() => setTab('history')}
-                  className={`flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     tab === 'history'
                       ? 'bg-white text-zinc-950'
                       : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
@@ -77,7 +77,7 @@ export function QueueDrawer() {
                 type="button"
                 onClick={() => setQueueOpen(false)}
                 aria-label="Close queue drawer"
-                className="flex h-9 w-9 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -91,7 +91,7 @@ export function QueueDrawer() {
                     <p className="mb-2 px-1 text-xs font-medium text-[#f4b6c2]/80">
                       Now Playing
                     </p>
-                    <div className="ios-glass-surface shadow-burgundy-sm flex items-center gap-3 rounded-none border p-2.5">
+                    <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-transparent p-2.5">
                       <img
                         src={currentTrack.coverUrl}
                         alt={currentTrack.albumTitle}
@@ -137,7 +137,7 @@ export function QueueDrawer() {
                         return (
                           <div
                             key={`${item.id}-${idx}`}
-                            className={`group flex items-center gap-3 rounded-none p-2 transition-colors ${
+                            className={`group flex items-center gap-3 rounded-lg p-2 transition-colors ${
                               isActive
                                 ? 'bg-white/[0.07]'
                                 : 'hover:bg-white/[0.04]'
@@ -184,7 +184,7 @@ export function QueueDrawer() {
                                 type="button"
                                 onClick={() => removeFromQueue(idx)}
                                 aria-label={`Remove ${item.title} from queue`}
-                                className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/65 opacity-0 transition-opacity hover:bg-white/[0.06] hover:text-rose-400 group-hover:opacity-100"
+                                className="flex h-8 w-8 items-center justify-center rounded-md text-[#f4b6c2]/65 opacity-0 transition-opacity hover:bg-white/[0.06] hover:text-rose-400 group-hover:opacity-100"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -207,7 +207,7 @@ export function QueueDrawer() {
                         key={item.id}
                         type="button"
                         onClick={() => playTrack(item)}
-                        className="flex w-full items-center gap-3 rounded-none p-2 text-left transition-colors hover:bg-white/[0.04]"
+                        className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/[0.04]"
                       >
                         <img
                           src={item.coverUrl}

@@ -166,14 +166,14 @@ export function InteractiveBackground({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#3a1120]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#280915]"
     >
       {/* Layer 1: Dotted Wave Texture with translucent blush-pink tint */}
       <div
         ref={waveLayerRef}
         className="absolute inset-0 will-change-transform"
         style={{
-          opacity: 0.22,
+          opacity: 0.17,
           mixBlendMode: 'screen',
           transform: 'scale(1.08)',
         }}
@@ -198,7 +198,7 @@ export function InteractiveBackground({
         ref={matrixLayerRef}
         className="absolute inset-0 will-change-transform"
         style={{
-          opacity: 0.17,
+          opacity: 0.13,
           mixBlendMode: 'screen',
           transform: 'scale(1.1)',
         }}
@@ -223,7 +223,7 @@ export function InteractiveBackground({
         ref={highlightLayerRef}
         className="absolute inset-0 will-change-transform"
         style={{
-          opacity: 0.48,
+          opacity: 0.38,
           mixBlendMode: 'screen',
           transform: 'scale(1.06)',
         }}
@@ -259,8 +259,8 @@ export function InteractiveBackground({
         style={{
           background: `radial-gradient(circle at 82% 8%, ${trackGlowColor.replace(
             '0.28',
-            '0.14'
-          )}, transparent 52%), radial-gradient(circle at 50% 50%, transparent 48%, rgba(44, 10, 22, 0.35) 100%)`,
+            '0.12'
+          )}, transparent 52%), radial-gradient(circle at 50% 50%, transparent 45%, rgba(28, 4, 13, 0.45) 100%)`,
         }}
       />
     </div>

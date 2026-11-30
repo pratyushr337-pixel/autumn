@@ -35,7 +35,7 @@ export function PlaylistsView({
         <button
           type="button"
           onClick={onCreatePlaylist}
-          className="flex items-center gap-2 self-start rounded-none bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
+          className="flex items-center gap-2 self-start rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           <span>New Playlist</span>
@@ -43,7 +43,7 @@ export function PlaylistsView({
       </div>
 
       {playlists.length === 0 ? (
-        <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border border-dashed border-[#f4b6c2]/30 px-6 py-16 text-center">
+        <div className="relative overflow-hidden rounded-2xl border border-dashed border-white/[0.16] bg-transparent px-6 py-16 text-center">
           <WaterRippleSurface />
           <p className="font-display relative z-10 text-lg font-semibold text-white">
             No playlists created yet
@@ -54,7 +54,7 @@ export function PlaylistsView({
           <button
             type="button"
             onClick={onCreatePlaylist}
-            className="relative z-10 mt-5 inline-flex items-center gap-2 rounded-none bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
+            className="relative z-10 mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
           >
             <Plus className="h-4 w-4" />
             <span>Create First Playlist</span>
@@ -70,7 +70,7 @@ export function PlaylistsView({
             return (
               <div
                 key={pl.id}
-                className="ios-glass-surface shadow-burgundy group relative flex flex-col overflow-hidden rounded-none border p-3.5 transition-all hover:border-white/30"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent p-3.5 transition-colors hover:border-white/[0.18]"
               >
                 <WaterRippleSurface accentColor={pl.accentColor} />
                 <div
@@ -120,7 +120,7 @@ export function PlaylistsView({
                       type="button"
                       onClick={() => onEditPlaylist(pl)}
                       aria-label={`Rename ${pl.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-[#f9bec7]"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-[#f9bec7]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -128,7 +128,7 @@ export function PlaylistsView({
                       type="button"
                       onClick={() => void deletePlaylist(pl.id)}
                       aria-label={`Delete ${pl.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-rose-500/15 hover:text-rose-400"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-[#f4b6c2]/80 hover:bg-rose-500/15 hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

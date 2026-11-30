@@ -19,7 +19,7 @@ export function MobileNav({ route, onNavigate }: MobileNavProps) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="relative grid min-h-14 w-full grid-cols-6 items-center border-t border-white/[0.1] bg-[#2e0d19]/55 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
+      className="ios-glass-dock relative grid min-h-14 w-full grid-cols-6 items-center py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
     >
       {MOBILE_ITEMS.map(({ section, label, icon: Icon }) => {
         const isActive =
@@ -33,7 +33,7 @@ export function MobileNav({ route, onNavigate }: MobileNavProps) {
             className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
               isActive
                 ? 'text-[#f9bec7]'
-                : 'text-[#f4b6c2]/65 hover:text-[#f7cad0]'
+                : 'text-[#f4b6c2]/70 hover:text-[#f7cad0]'
             }`}
           >
             <Icon

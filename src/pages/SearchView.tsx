@@ -117,7 +117,7 @@ export function SearchView({
         </h1>
 
         <div className="relative max-w-2xl">
-          <div className="ios-glass-surface ios-glass-search shadow-burgundy-sm relative z-10 overflow-hidden rounded-none border transition-colors duration-300">
+          <div className="ios-glass-surface ios-glass-search relative z-10 overflow-hidden rounded-xl border transition-colors duration-300">
             <WaterRippleSurface subtle />
             <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#f4b6c2]" />
             <input
@@ -134,7 +134,7 @@ export function SearchView({
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-white"
+                className="absolute right-3 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -153,10 +153,10 @@ export function SearchView({
                 key={genre}
                 type="button"
                 onClick={() => setSelectedGenre(genre)}
-                className={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedGenre === genre
                     ? 'bg-white text-zinc-950'
-                    : 'ios-glass border text-[#f4b6c2]'
+                    : 'border border-white/[0.1] bg-transparent text-[#f4b6c2] hover:border-white/20 hover:text-[#f9bec7]'
                 }`}
               >
                 {genre}
@@ -173,7 +173,7 @@ export function SearchView({
                 key={mood}
                 type="button"
                 onClick={() => setSelectedMood(mood)}
-                className={`rounded-none px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedMood === mood
                     ? 'bg-white/[0.16] text-white'
                     : 'text-[#f4b6c2]/80 hover:bg-white/[0.05] hover:text-[#f7cad0]'
@@ -195,7 +195,7 @@ export function SearchView({
               id="artist-filter"
               value={selectedArtist}
               onChange={(e) => setSelectedArtist(e.target.value)}
-              className="ios-glass rounded-none border px-2.5 py-1 text-xs text-[#f7cad0] focus:border-white/30 focus:outline-none"
+              className="rounded-lg border border-white/[0.1] bg-[#280915] px-2.5 py-1 text-xs text-[#f7cad0] focus:border-white/30 focus:outline-none"
             >
               {artists.map((artist) => (
                 <option key={artist} value={artist}>
@@ -209,7 +209,7 @@ export function SearchView({
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium text-[#f4b6c2] hover:underline"
+              className="text-xs font-medium text-[#f4b6c2] hover:text-[#f9bec7] hover:underline"
             >
               Reset filters
             </button>
@@ -219,7 +219,7 @@ export function SearchView({
 
       {/* Results */}
       {matchingTracks.length === 0 && matchingAlbums.length === 0 ? (
-        <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border px-6 py-12 text-center">
+        <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent px-6 py-12 text-center">
           <WaterRippleSurface />
           <p className="relative z-10 text-sm font-medium text-[#f7cad0]">
             No matching songs, artists, or albums found.
@@ -230,7 +230,7 @@ export function SearchView({
           <button
             type="button"
             onClick={resetFilters}
-            className="relative z-10 mt-4 rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
+            className="relative z-10 mt-4 rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
           >
             Reset All Filters
           </button>
@@ -285,7 +285,7 @@ export function SearchView({
               <h2 className="font-display text-base font-semibold text-white">
                 Tracks ({matchingTracks.length})
               </h2>
-              <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
+              <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-transparent p-2">
                 {matchingTracks.map((track, idx) => (
                   <TrackRow
                     key={track.id}

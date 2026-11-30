@@ -63,9 +63,9 @@ export function PlayerBar() {
   };
 
   return (
-    <div className="relative w-full border-t border-white/[0.12] bg-[#2f0e1a]/45 backdrop-blur-xl md:fixed md:bottom-0 md:left-0 md:right-0 md:z-30 md:h-[84px]">
+    <div className="ios-glass-dock relative w-full md:fixed md:bottom-0 md:left-0 md:right-0 md:z-30 md:h-[74px]">
       {/* Mobile ultra-slim top progress strip */}
-      <div className="h-[2px] w-full bg-white/[0.08] md:hidden">
+      <div className="h-[2px] w-full bg-transparent md:hidden">
         <div
           className="h-full transition-[width] duration-150"
           style={{
@@ -93,14 +93,14 @@ export function PlayerBar() {
         </div>
       )}
 
-      <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 md:h-full md:px-6">
+      <div className="mx-auto flex h-[52px] max-w-screen-2xl items-center justify-between gap-2 px-3 sm:gap-3 md:h-full md:px-6">
         {/* Left: Current Track Info */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 md:max-w-[30%]">
           <button
             type="button"
             onClick={() => setNowPlayingOpen(true)}
             aria-label="Open full-screen Now Playing view"
-            className="group relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-white/[0.1] bg-[#521a2f] md:h-12 md:w-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="group relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/[0.1] bg-[#3c1021] md:h-11 md:w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
             <AnimatePresence mode="wait">
               <motion.img
@@ -154,8 +154,8 @@ export function PlayerBar() {
         </div>
 
         {/* Center: Transport + Interactive Seekbar */}
-        <div className="flex items-center gap-1 md:flex-[1.2] md:max-w-xl md:flex-col md:justify-center md:gap-1.5">
-          <div className="flex items-center gap-2 md:gap-4">
+        <div className="flex items-center gap-1 md:flex-[1.2] md:max-w-xl md:flex-col md:justify-center md:gap-1">
+          <div className="flex items-center gap-2 md:gap-3.5">
             <button
               type="button"
               onClick={toggleShuffle}
@@ -168,14 +168,14 @@ export function PlayerBar() {
               }`}
               style={shuffle ? { color: currentTrack.accentColor } : undefined}
             >
-              <Shuffle className="h-4 w-4" />
+              <Shuffle className="h-3.5 w-3.5" />
             </button>
 
             <button
               type="button"
               onClick={previousTrack}
               aria-label="Previous track"
-              className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#f4b6c2] transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="hidden h-8 w-8 items-center justify-center rounded-lg text-[#f4b6c2] transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <SkipBack className="h-4 w-4 fill-current" />
             </button>
@@ -184,7 +184,7 @@ export function PlayerBar() {
               type="button"
               onClick={() => void togglePlayPause()}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 transition-transform duration-150 hover:scale-105 active:scale-95 sm:h-[38px] sm:w-[38px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {isBuffering ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
@@ -199,7 +199,7 @@ export function PlayerBar() {
               type="button"
               onClick={nextTrack}
               aria-label="Next track"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#f4b6c2] transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#f4b6c2] transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <SkipForward className="h-4 w-4 fill-current" />
             </button>
@@ -208,7 +208,7 @@ export function PlayerBar() {
               type="button"
               onClick={cycleRepeatMode}
               aria-label={`Repeat mode: ${repeatMode}`}
-              className={`hidden h-8 w-8 items-center justify-center rounded-lg transition-colors md:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+              className={`hidden h-7 w-7 items-center justify-center rounded-lg transition-colors md:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                 repeatMode !== 'off'
                   ? 'bg-white/[0.08]'
                   : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
@@ -220,9 +220,9 @@ export function PlayerBar() {
               }
             >
               {repeatMode === 'one' ? (
-                <Repeat1 className="h-4 w-4" />
+                <Repeat1 className="h-3.5 w-3.5" />
               ) : (
-                <Repeat className="h-4 w-4" />
+                <Repeat className="h-3.5 w-3.5" />
               )}
             </button>
           </div>
@@ -245,7 +245,7 @@ export function PlayerBar() {
                 if (e.key === 'ArrowRight') seek(currentTime + 5);
                 if (e.key === 'ArrowLeft') seek(currentTime - 5);
               }}
-              className="group relative flex h-4 flex-1 cursor-pointer items-center focus-visible:outline-none"
+              className="group relative flex h-3 flex-1 cursor-pointer items-center focus-visible:outline-none"
             >
               <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.12] transition-all group-hover:h-1.5">
                 <div

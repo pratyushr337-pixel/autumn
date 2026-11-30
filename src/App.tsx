@@ -53,11 +53,11 @@ const AlbumDetailView = lazy(() =>
 function PageSkeleton() {
   return (
     <div className="space-y-6 pb-8 animate-pulse" aria-busy="true" aria-label="Loading view">
-      <div className="h-8 w-48 rounded-none bg-[#4c182b]/60" />
-      <div className="h-56 w-full rounded-none border border-white/[0.06] bg-[#4c182b]/45" />
+      <div className="h-8 w-48 rounded-lg bg-[#380e1e]/60" />
+      <div className="h-56 w-full rounded-2xl border border-white/[0.06] bg-[#380e1e]/45" />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="aspect-square rounded-xl bg-[#4c182b]/40" />
+          <div key={i} className="aspect-square rounded-xl bg-[#380e1e]/40" />
         ))}
       </div>
     </div>
@@ -173,7 +173,7 @@ function AutumnShell() {
   const bannerError = authError || libraryError;
 
   return (
-    <div className="relative flex min-h-screen bg-[#3a1120] text-zinc-100">
+    <div className="relative flex min-h-screen bg-[#280915] text-zinc-100">
       {/* Interactive cursor-reactive translucent blush-pink background textures */}
       <InteractiveBackground trackGlowColor={currentTrack.glowColor} />
 
@@ -186,91 +186,89 @@ function AutumnShell() {
       />
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-36 md:pb-28">
-        {/* Top Utility Row (no outer box; translucent Home indicator + Sign in) */}
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-4 md:px-8 md:pt-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex shrink-0 items-center md:hidden">
-              <button
-                type="button"
-                onClick={() => setRoute({ section: 'home' })}
-                aria-label="Autumn Home"
-                className="font-display text-2xl leading-none font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap"
-              >
-                <InteractiveText
-                  as="span"
-                  text="Autumn"
-                  radius={72}
-                  maxLift={5}
-                  maxScale={0.16}
-                  className="cursor-pointer"
-                />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setRoute({ section: 'home' })}
-              className="ios-glass inline-flex items-center rounded-none border px-3.5 py-1.5 text-xs font-medium text-[#f4b6c2] transition-all hover:text-[#f9bec7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/45 whitespace-nowrap"
-            >
-              {route.section === 'home' && 'Home'}
-              {route.section === 'search' && 'Search'}
-              {route.section === 'explore' && 'Explore'}
-              {route.section === 'library' && 'Your Library'}
-              {route.section === 'playlists' && 'Playlists'}
-              {route.section === 'favorites' && 'Favorites'}
-              {route.section === 'album' && 'Album'}
-              {route.section === 'playlist' && 'Playlist'}
-            </button>
-          </div>
-
-          <div className="flex min-w-0 items-center gap-2.5">
-            {user ? (
-              <div className="flex min-w-0 items-center gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.displayName ?? 'Profile'}
-                      referrerPolicy="no-referrer"
-                      className="h-7 w-7 shrink-0 rounded-full border border-[#f4b6c2]/35 object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f4b6c2]/15 text-[#f4b6c2]">
-                      <UserIcon className="h-3.5 w-3.5" />
-                    </span>
-                  )}
-                  <span className="hidden max-w-[140px] truncate text-xs font-medium text-[#f7cad0] sm:inline md:max-w-[220px]">
-                    {user.displayName || user.email}
-                  </span>
-                </div>
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-32 md:pb-24">
+        {/* Top Header */}
+        <header className="relative z-20">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex shrink-0 items-center md:hidden">
                 <button
                   type="button"
-                  onClick={() => void signOut()}
-                  aria-label="Sign out"
-                  title="Sign out"
-                  className="ios-glass flex h-8 w-8 shrink-0 items-center justify-center rounded-none border text-[#f4b6c2] transition-all hover:text-[#f9bec7]"
+                  onClick={() => setRoute({ section: 'home' })}
+                  aria-label="Autumn Home"
+                  className="font-display text-2xl leading-none font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <InteractiveText
+                    as="span"
+                    text="Autumn"
+                    radius={72}
+                    maxLift={5}
+                    maxScale={0.16}
+                    className="cursor-pointer"
+                  />
                 </button>
               </div>
-            ) : (
-              <button
-                type="button"
-                disabled={authLoading}
-                onClick={() => void signInWithGoogle()}
-                className="ios-glass shrink-0 rounded-none border px-3.5 py-1.5 text-xs font-medium text-[#f7cad0] transition-all hover:text-[#f9bec7] whitespace-nowrap disabled:opacity-50"
-              >
-                {authLoading ? 'Signing in...' : 'Sign in'}
-              </button>
-            )}
+
+              <span className="ios-glass-surface inline-flex items-center rounded-xl border px-3.5 py-1.5 text-xs font-medium text-[#f4b6c2]">
+                {route.section === 'home' && 'Home'}
+                {route.section === 'search' && 'Search'}
+                {route.section === 'explore' && 'Explore'}
+                {route.section === 'library' && 'Your Library'}
+                {route.section === 'playlists' && 'Playlists'}
+                {route.section === 'favorites' && 'Favorites'}
+                {route.section === 'album' && 'Album'}
+                {route.section === 'playlist' && 'Playlist'}
+              </span>
+            </div>
+
+            <div className="flex min-w-0 items-center gap-2.5">
+              {user ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName ?? 'Profile'}
+                        referrerPolicy="no-referrer"
+                        className="h-7 w-7 shrink-0 rounded-full border border-white/[0.14] object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[#f4b6c2]">
+                        <UserIcon className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    <span className="hidden max-w-[140px] truncate text-xs font-medium text-[#f7cad0] sm:inline md:max-w-[220px]">
+                      {user.displayName || user.email}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    aria-label="Sign out"
+                    title="Sign out"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-[#f4b6c2] transition-colors hover:bg-white/[0.08] hover:text-[#f9bec7]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() => void signInWithGoogle()}
+                  className="shrink-0 rounded-full border border-white/[0.14] bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.1] hover:text-[#f9bec7] whitespace-nowrap disabled:opacity-50"
+                >
+                  {authLoading ? 'Signing in...' : 'Sign in'}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </header>
 
         {/* Error Alert Banner */}
         {bannerError && (
           <div className="mx-auto mt-4 flex w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
-            <div className="flex w-full items-center justify-between gap-3 rounded-none border border-rose-500/25 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
+            <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200">
               <span>{bannerError}</span>
               <button
                 type="button"
@@ -279,7 +277,7 @@ function AutumnShell() {
                   dismissError();
                 }}
                 aria-label="Dismiss error"
-                className="rounded-none p-1 hover:bg-white/10"
+                className="rounded p-1 hover:bg-white/10"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -288,7 +286,7 @@ function AutumnShell() {
         )}
 
         {/* Active Page Viewport */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 md:px-8 md:pt-5">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-3 md:px-8 md:pt-4">
           <Suspense fallback={<PageSkeleton />}>
             <AnimatePresence mode="wait">
               <motion.div

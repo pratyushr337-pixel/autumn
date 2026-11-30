@@ -85,7 +85,7 @@ export function NowPlayingOverlay({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 28 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#3a1120]"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#280915]"
         >
           {/* Dynamic ambient radial glow derived from current album artwork */}
           <div
@@ -101,21 +101,21 @@ export function NowPlayingOverlay({
               type="button"
               onClick={() => setNowPlayingOpen(false)}
               aria-label="Minimize Now Playing"
-              className="ios-glass flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-[#f7cad0] transition-all sm:h-10 sm:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.05] text-[#f7cad0] transition-colors hover:bg-white/[0.1] hover:text-white sm:h-10 sm:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <ChevronDown className="h-5 w-5" />
             </button>
 
             {/* Segmented Mode Controls */}
             <div className="flex min-w-0 items-center">
-              <div className="ios-glass flex items-center rounded-none border p-1">
+              <div className="flex items-center rounded-full border border-white/[0.1] bg-white/[0.04] p-1">
                 <button
                   type="button"
                   onClick={() => setFocusMode('split')}
-                  className={`rounded-none px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
                     focusMode === 'split'
                       ? 'bg-white text-zinc-950'
-                      : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
+                      : 'text-[#f4b6c2]/85 hover:text-[#f9bec7]'
                   }`}
                 >
                   Studio View
@@ -123,10 +123,10 @@ export function NowPlayingOverlay({
                 <button
                   type="button"
                   onClick={() => setFocusMode('visualizer')}
-                  className={`rounded-none px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
                     focusMode === 'visualizer'
                       ? 'bg-white text-zinc-950'
-                      : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
+                      : 'text-[#f4b6c2]/85 hover:text-[#f9bec7]'
                   }`}
                 >
                   Full Visualizer
@@ -141,7 +141,7 @@ export function NowPlayingOverlay({
                 setQueueOpen(true);
               }}
               aria-label="Open queue"
-              className="ios-glass flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-medium text-[#f7cad0] transition-all sm:h-10 sm:px-3.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.1] hover:text-white sm:h-10 sm:px-3.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <ListMusic className="h-4 w-4" />
               <span className="hidden sm:inline">Queue</span>
@@ -151,7 +151,7 @@ export function NowPlayingOverlay({
           {/* Main Stage */}
           <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between gap-4 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:gap-6 sm:px-6 md:px-10 md:pb-10">
             {focusMode === 'visualizer' ? (
-              <div className="ios-glass-surface relative flex min-h-[200px] flex-1 flex-col overflow-hidden rounded-none border">
+              <div className="relative flex min-h-[200px] flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent">
                 <AudioVisualizer
                   styleMode={visualizerStyle}
                   accentColor={currentTrack.accentColor}
@@ -177,13 +177,13 @@ export function NowPlayingOverlay({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1 rounded-none border border-white/[0.08] bg-white/[0.04] p-1">
+                  <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] p-1">
                     {VISUALIZER_STYLES.map((st) => (
                       <button
                         key={st.id}
                         type="button"
                         onClick={() => void setVisualizerStyle(st.id)}
-                        className={`rounded-none px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
+                        className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
                           visualizerStyle === st.id
                             ? 'bg-white text-zinc-950'
                             : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
@@ -254,7 +254,7 @@ export function NowPlayingOverlay({
                           type="button"
                           onClick={() => onOpenAddToPlaylist(currentTrack)}
                           aria-label="Add to playlist"
-                          className="ios-glass flex h-10 w-10 items-center justify-center rounded-full border text-[#f4b6c2] transition-all hover:text-[#f9bec7] sm:h-11 sm:w-11"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-[#f4b6c2] transition-colors hover:bg-white/[0.1] hover:text-[#f9bec7] sm:h-11 sm:w-11"
                         >
                           <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
                         </button>
@@ -262,7 +262,7 @@ export function NowPlayingOverlay({
                     </div>
 
                     {/* Interactive Audio Visualizer Window */}
-                    <div className="ios-glass-surface relative overflow-hidden rounded-none border">
+                    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent">
                       <WaterRippleSurface accentColor={currentTrack.accentColor} />
                       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2 sm:px-4 sm:py-2.5">
                         <span className="text-[11px] font-medium text-[#f4b6c2]/80 sm:text-xs">
@@ -274,7 +274,7 @@ export function NowPlayingOverlay({
                               key={st.id}
                               type="button"
                               onClick={() => void setVisualizerStyle(st.id)}
-                              className={`rounded-none px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
+                              className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
                                 visualizerStyle === st.id
                                   ? 'bg-white/[0.14] text-white'
                                   : 'text-[#f4b6c2]/65 hover:text-[#f7cad0]'
@@ -339,7 +339,7 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={toggleMute}
                     aria-label={isMuted ? 'Unmute' : 'Mute'}
-                    className="flex h-9 w-9 items-center justify-center rounded-none text-[#dfff00] transition-colors hover:bg-[#dfff00]/12 hover:text-[#e9ff4d]"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-[#dfff00] transition-colors hover:bg-[#dfff00]/12 hover:text-[#e9ff4d]"
                   >
                     {isMuted || volume === 0 ? (
                       <VolumeX className="h-4 w-4" />

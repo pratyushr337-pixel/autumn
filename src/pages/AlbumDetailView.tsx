@@ -27,7 +27,7 @@ export function AlbumDetailView({
         <button
           type="button"
           onClick={() => onNavigate({ section: 'home' })}
-          className="rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
+          className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
         >
           Back Home
         </button>
@@ -59,7 +59,7 @@ export function AlbumDetailView({
       </button>
 
       {/* Album Hero */}
-      <div className="ios-glass-surface shadow-burgundy relative flex flex-col gap-6 overflow-hidden rounded-none border p-6 sm:flex-row sm:items-end sm:p-8">
+      <div className="relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent p-6 sm:flex-row sm:items-end sm:p-8">
         <WaterRippleSurface accentColor={album.accentColor} ambient />
         <div
           className="pointer-events-none absolute inset-0"
@@ -125,7 +125,7 @@ export function AlbumDetailView({
                 const shuffled = [...tracks].sort(() => Math.random() - 0.5);
                 if (shuffled.length > 0) playTrack(shuffled[0], shuffled);
               }}
-              className="ios-glass flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-medium text-[#f7cad0] transition-all whitespace-nowrap"
+              className="flex items-center gap-2 rounded-full border border-white/[0.14] bg-transparent px-5 py-2.5 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.06] hover:text-white whitespace-nowrap"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>Shuffle</span>
@@ -135,7 +135,7 @@ export function AlbumDetailView({
       </div>
 
       {/* Tracklist */}
-      <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
+      <div className="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-transparent p-2">
         {tracks.map((track, idx) => (
           <TrackRow
             key={track.id}
