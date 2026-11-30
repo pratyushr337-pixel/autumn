@@ -66,7 +66,7 @@ export function PlaylistFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="playlist-modal-title"
-        className="shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
+        className="ios-glass-surface shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-none border p-6"
       >
         <div className="flex items-center justify-between">
           <h3
@@ -79,7 +79,7 @@ export function PlaylistFormModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -89,7 +89,7 @@ export function PlaylistFormModal({
           <div>
             <label
               htmlFor="playlist-name-input"
-              className="mb-1.5 block text-xs font-medium text-zinc-300"
+              className="mb-1.5 block text-xs font-medium text-[#f4b6c2]"
             >
               Name
             </label>
@@ -102,14 +102,14 @@ export function PlaylistFormModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="Late Night Synthesis"
               autoFocus
-              className="w-full rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-white/30 focus:outline-none"
+              className="w-full rounded-none border border-white/[0.1] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-[#f4b6c2]/60 focus:border-white/30 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="playlist-desc-input"
-              className="mb-1.5 block text-xs font-medium text-zinc-300"
+              className="mb-1.5 block text-xs font-medium text-[#f4b6c2]"
             >
               Description
             </label>
@@ -120,13 +120,13 @@ export function PlaylistFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Optional notes about the mood or sound"
-              className="w-full resize-none rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-white/30 focus:outline-none"
+              className="w-full resize-none rounded-none border border-white/[0.1] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-[#f4b6c2]/60 focus:border-white/30 focus:outline-none"
             />
           </div>
 
           {!initialPlaylist && (
             <div>
-              <span className="mb-2 block text-xs font-medium text-zinc-300">
+              <span className="mb-2 block text-xs font-medium text-[#f4b6c2]">
                 Cover Accent
               </span>
               <div className="flex items-center gap-2.5">
@@ -156,14 +156,14 @@ export function PlaylistFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06]"
+              className="rounded-none px-4 py-2 text-xs font-medium text-[#f4b6c2] hover:bg-white/[0.06]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !name.trim()}
-              className="rounded-lg bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition-opacity hover:bg-zinc-200 disabled:opacity-50"
+              className="rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition-opacity hover:bg-zinc-200 disabled:opacity-50"
             >
               {submitting
                 ? 'Saving...'
@@ -203,7 +203,7 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-to-playlist-title"
-        className="shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
+        className="ios-glass-surface shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-none border p-6"
       >
         <div className="flex items-center justify-between">
           <div className="min-w-0">
@@ -213,7 +213,7 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
             >
               Add to Playlist
             </h3>
-            <p className="truncate text-xs text-zinc-400">
+            <p className="truncate text-xs text-[#f4b6c2]/80">
               {track.title} · {track.artist}
             </p>
           </div>
@@ -221,7 +221,7 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -229,7 +229,7 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
 
         <div className="mt-4 max-h-60 space-y-1.5 overflow-y-auto pr-1">
           {playlists.length === 0 ? (
-            <p className="py-4 text-center text-xs text-zinc-500">
+            <p className="py-4 text-center text-xs text-[#f4b6c2]/65">
               No playlists yet. Create one below.
             </p>
           ) : (
@@ -244,13 +244,13 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
                       ? removeTrackFromPlaylist(pl.id, track.id)
                       : addTrackToPlaylist(pl.id, track.id))
                   }
-                  className="shadow-burgundy-sm flex w-full items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
+                  className="ios-glass shadow-burgundy-sm flex w-full items-center justify-between rounded-none border px-3.5 py-2.5 text-left transition-all"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">
                       {pl.name}
                     </p>
-                    <p className="font-mono-tabular text-[11px] text-zinc-400">
+                    <p className="font-mono-tabular text-[11px] text-[#f4b6c2]/80">
                       {pl.trackIds.length} tracks
                     </p>
                   </div>
@@ -258,7 +258,7 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
                       hasTrack
                         ? 'bg-white text-zinc-950'
-                        : 'border border-white/15 text-zinc-400'
+                        : 'border border-white/15 text-[#f4b6c2]/80'
                     }`}
                   >
                     {hasTrack ? (
@@ -283,12 +283,12 @@ export function AddToPlaylistModal({ track, onClose }: AddToPlaylistModalProps) 
             onChange={(e) => setQuickName(e.target.value)}
             placeholder="New playlist name..."
             maxLength={80}
-            className="flex-1 rounded-xl border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-white/30 focus:outline-none"
+            className="flex-1 rounded-none border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-xs text-white placeholder:text-[#f4b6c2]/60 focus:border-white/30 focus:outline-none"
           />
           <button
             type="submit"
             disabled={!quickName.trim()}
-            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-zinc-950 disabled:opacity-40"
+            className="rounded-none bg-white px-3.5 py-2 text-xs font-semibold text-zinc-950 disabled:opacity-40"
           >
             Create
           </button>
@@ -325,7 +325,7 @@ export function ShortcutsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-title"
-        className="shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#471628] p-6"
+        className="ios-glass-surface shadow-burgundy max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-none border p-6"
       >
         <div className="flex items-center justify-between">
           <h3
@@ -338,7 +338,7 @@ export function ShortcutsModal({
             type="button"
             onClick={onClose}
             aria-label="Close shortcuts"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -350,8 +350,8 @@ export function ShortcutsModal({
               key={item.key}
               className="flex items-center justify-between py-2.5 text-sm"
             >
-              <span className="text-zinc-300">{item.action}</span>
-              <kbd className="font-mono-tabular rounded-md border border-white/[0.12] bg-white/[0.05] px-2 py-0.5 text-xs text-zinc-200">
+              <span className="text-[#f4b6c2]">{item.action}</span>
+              <kbd className="font-mono-tabular rounded-none border border-white/[0.12] bg-white/[0.05] px-2 py-0.5 text-xs text-[#f7cad0]">
                 {item.key}
               </kbd>
             </div>

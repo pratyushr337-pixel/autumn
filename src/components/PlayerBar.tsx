@@ -63,7 +63,7 @@ export function PlayerBar() {
   };
 
   return (
-    <div className="relative w-full border-t border-white/[0.08] bg-[#2f0e1a]/94 backdrop-blur-xl md:fixed md:bottom-0 md:left-0 md:right-0 md:z-30 md:h-[84px]">
+    <div className="relative w-full border-t border-white/[0.12] bg-[#2f0e1a]/45 backdrop-blur-xl md:fixed md:bottom-0 md:left-0 md:right-0 md:z-30 md:h-[84px]">
       {/* Mobile ultra-slim top progress strip */}
       <div className="h-[2px] w-full bg-white/[0.08] md:hidden">
         <div
@@ -134,7 +134,7 @@ export function PlayerBar() {
                 </span>
               )}
             </div>
-            <p className="truncate text-xs text-zinc-400">
+            <p className="truncate text-xs text-[#f4b6c2]/80">
               {currentTrack.artist}
             </p>
           </div>
@@ -164,7 +164,7 @@ export function PlayerBar() {
               className={`hidden h-8 w-8 items-center justify-center rounded-lg transition-colors md:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                 shuffle
                   ? 'text-white bg-white/[0.08]'
-                  : 'text-zinc-400 hover:text-white'
+                  : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
               }`}
               style={shuffle ? { color: currentTrack.accentColor } : undefined}
             >
@@ -175,7 +175,7 @@ export function PlayerBar() {
               type="button"
               onClick={previousTrack}
               aria-label="Previous track"
-              className="hidden h-9 w-9 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#f4b6c2] transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] sm:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <SkipBack className="h-4 w-4 fill-current" />
             </button>
@@ -199,7 +199,7 @@ export function PlayerBar() {
               type="button"
               onClick={nextTrack}
               aria-label="Next track"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#f4b6c2] transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <SkipForward className="h-4 w-4 fill-current" />
             </button>
@@ -211,7 +211,7 @@ export function PlayerBar() {
               className={`hidden h-8 w-8 items-center justify-center rounded-lg transition-colors md:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                 repeatMode !== 'off'
                   ? 'bg-white/[0.08]'
-                  : 'text-zinc-400 hover:text-white'
+                  : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
               }`}
               style={
                 repeatMode !== 'off'
@@ -229,7 +229,7 @@ export function PlayerBar() {
 
           {/* Desktop Seekbar */}
           <div className="hidden w-full items-center gap-2.5 md:flex">
-            <span className="font-mono-tabular w-9 text-right text-[11px] text-zinc-400">
+            <span className="font-mono-tabular w-9 text-right text-[11px] text-[#f4b6c2]/80">
               {formatTime(currentTime)}
             </span>
             <div
@@ -261,7 +261,7 @@ export function PlayerBar() {
                 style={{ left: `${progressPct}%` }}
               />
             </div>
-            <span className="font-mono-tabular w-9 text-[11px] text-zinc-400">
+            <span className="font-mono-tabular w-9 text-[11px] text-[#f4b6c2]/80">
               {formatTime(duration)}
             </span>
           </div>
@@ -274,7 +274,7 @@ export function PlayerBar() {
             onClick={() => setNowPlayingOpen(true)}
             aria-label="Open Studio Visualizer"
             title="Open Visualizer"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#f4b6c2]/80 transition-colors hover:bg-white/[0.06] hover:text-[#f9bec7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
             <AudioWaveform className="h-4 w-4" />
           </button>
@@ -287,7 +287,7 @@ export function PlayerBar() {
             className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
               isQueueOpen
                 ? 'bg-white/[0.1] text-white'
-                : 'text-zinc-400 hover:bg-white/[0.06] hover:text-white'
+                : 'text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]'
             }`}
           >
             <ListMusic className="h-4 w-4" />

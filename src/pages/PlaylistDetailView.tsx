@@ -40,7 +40,7 @@ export function PlaylistDetailView({
         <button
           type="button"
           onClick={() => onNavigate({ section: 'playlists' })}
-          className="rounded-xl bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
+          className="rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
         >
           Back to Playlists
         </button>
@@ -80,14 +80,14 @@ export function PlaylistDetailView({
       <button
         type="button"
         onClick={() => onNavigate({ section: 'playlists' })}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#f4b6c2]/80 transition-colors hover:text-[#f9bec7]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>All Playlists</span>
       </button>
 
       {/* Playlist Header */}
-      <div className="shadow-burgundy relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#4c182b] p-6 sm:flex-row sm:items-end sm:p-8">
+      <div className="ios-glass-surface shadow-burgundy relative flex flex-col gap-6 overflow-hidden rounded-none border p-6 sm:flex-row sm:items-end sm:p-8">
         <WaterRippleSurface accentColor={playlist.accentColor} ambient />
         <div
           className="pointer-events-none absolute inset-0"
@@ -105,7 +105,7 @@ export function PlaylistDetailView({
         </div>
 
         <div className="relative z-10 min-w-0 flex-1 space-y-3">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
+          <div className="flex items-center gap-2 text-xs text-[#f4b6c2]/80">
             <span>Playlist</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-tabular">
@@ -126,7 +126,7 @@ export function PlaylistDetailView({
           </h1>
 
           {playlist.description && (
-            <p className="max-w-xl text-sm text-zinc-400">
+            <p className="max-w-xl text-sm text-[#f4b6c2]/80">
               {playlist.description}
             </p>
           )}
@@ -146,7 +146,7 @@ export function PlaylistDetailView({
               type="button"
               disabled={tracks.length === 0}
               onClick={handleShufflePlay}
-              className="flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.09] disabled:opacity-40 whitespace-nowrap"
+              className="ios-glass flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-medium text-[#f7cad0] transition-all disabled:opacity-40 whitespace-nowrap"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>Shuffle</span>
@@ -155,7 +155,7 @@ export function PlaylistDetailView({
             <button
               type="button"
               onClick={() => onEditPlaylist(playlist)}
-              className="flex items-center gap-1.5 rounded-full border border-white/[0.1] px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] whitespace-nowrap"
+              className="ios-glass flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-medium text-[#f4b6c2] transition-all whitespace-nowrap"
             >
               <Pencil className="h-3.5 w-3.5" />
               <span>Rename</span>
@@ -164,7 +164,7 @@ export function PlaylistDetailView({
             <button
               type="button"
               onClick={() => void handleDelete()}
-              className="flex items-center gap-1.5 rounded-full border border-white/[0.1] px-4 py-2.5 text-xs font-medium text-rose-400 hover:bg-rose-500/10 whitespace-nowrap"
+              className="ios-glass flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-medium text-rose-300 transition-all hover:text-rose-200 whitespace-nowrap"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete</span>
@@ -175,17 +175,17 @@ export function PlaylistDetailView({
 
       {/* Playlist Tracks */}
       {tracks.length === 0 ? (
-        <div className="shadow-burgundy relative overflow-hidden rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] p-8 text-center">
+        <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border border-dashed border-[#f4b6c2]/30 p-8 text-center">
           <WaterRippleSurface accentColor={playlist.accentColor} />
-          <p className="relative z-10 text-sm font-medium text-zinc-200">
+          <p className="relative z-10 text-sm font-medium text-[#f7cad0]">
             This playlist is empty.
           </p>
-          <p className="relative z-10 mt-1 text-xs text-zinc-400">
+          <p className="relative z-10 mt-1 text-xs text-[#f4b6c2]/80">
             Add tracks from the suggestions below or anywhere in the catalog.
           </p>
         </div>
       ) : (
-        <div className="shadow-burgundy divide-y divide-white/[0.04] rounded-2xl border border-white/[0.07] bg-white/[0.015] p-2">
+        <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
           {tracks.map((track, idx) => (
             <TrackRow
               key={track.id}
@@ -207,11 +207,11 @@ export function PlaylistDetailView({
           <h2 className="font-display text-base font-semibold text-white">
             Recommended Additions
           </h2>
-          <div className="shadow-burgundy divide-y divide-white/[0.04] rounded-2xl border border-white/[0.07] bg-white/[0.015] p-2">
+          <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
             {suggestions.map((track) => (
               <div
                 key={track.id}
-                className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-white/[0.04]"
+                className="flex items-center justify-between gap-3 rounded-none px-3 py-2 hover:bg-white/[0.04]"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <img
@@ -224,7 +224,7 @@ export function PlaylistDetailView({
                     <p className="truncate text-sm font-medium text-zinc-100">
                       {track.title}
                     </p>
-                    <p className="truncate text-xs text-zinc-400">
+                    <p className="truncate text-xs text-[#f4b6c2]/80">
                       {track.artist} · {track.albumTitle}
                     </p>
                   </div>
@@ -232,7 +232,7 @@ export function PlaylistDetailView({
                 <button
                   type="button"
                   onClick={() => void addTrackToPlaylist(playlist.id, track.id)}
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.12] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white hover:text-zinc-950 whitespace-nowrap"
+                  className="ios-glass flex shrink-0 items-center gap-1.5 rounded-none border px-3 py-1.5 text-xs font-medium text-[#f7cad0] transition-all hover:text-white whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add</span>

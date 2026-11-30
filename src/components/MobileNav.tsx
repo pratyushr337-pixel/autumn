@@ -19,7 +19,7 @@ export function MobileNav({ route, onNavigate }: MobileNavProps) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="relative grid min-h-14 w-full grid-cols-6 items-center border-t border-white/[0.08] bg-[#2e0d19]/95 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+      className="relative grid min-h-14 w-full grid-cols-6 items-center border-t border-white/[0.1] bg-[#2e0d19]/55 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
     >
       {MOBILE_ITEMS.map(({ section, label, icon: Icon }) => {
         const isActive =

@@ -42,18 +42,18 @@ export function QueueDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-sm flex-col border-l border-white/[0.08] bg-[#330f1c] pb-[env(safe-area-inset-bottom)] shadow-2xl"
+            className="ios-glass-sidebar fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-sm flex-col border-l pb-[env(safe-area-inset-bottom)] shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
-              <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] p-1">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+              <div className="ios-glass flex items-center gap-1 rounded-none border p-1">
                 <button
                   type="button"
                   onClick={() => setTab('queue')}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     tab === 'queue'
                       ? 'bg-white text-zinc-950'
-                      : 'text-zinc-400 hover:text-white'
+                      : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
                   }`}
                 >
                   <ListMusic className="h-3.5 w-3.5" />
@@ -62,10 +62,10 @@ export function QueueDrawer() {
                 <button
                   type="button"
                   onClick={() => setTab('history')}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     tab === 'history'
                       ? 'bg-white text-zinc-950'
-                      : 'text-zinc-400 hover:text-white'
+                      : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
                   }`}
                 >
                   <Clock className="h-3.5 w-3.5" />
@@ -77,7 +77,7 @@ export function QueueDrawer() {
                 type="button"
                 onClick={() => setQueueOpen(false)}
                 aria-label="Close queue drawer"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.06] hover:text-[#f9bec7]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -88,10 +88,10 @@ export function QueueDrawer() {
               {tab === 'queue' ? (
                 <div className="space-y-5">
                   <div>
-                    <p className="mb-2 px-1 text-xs font-medium text-zinc-400">
+                    <p className="mb-2 px-1 text-xs font-medium text-[#f4b6c2]/80">
                       Now Playing
                     </p>
-                    <div className="shadow-burgundy-sm flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] p-2.5">
+                    <div className="ios-glass-surface shadow-burgundy-sm flex items-center gap-3 rounded-none border p-2.5">
                       <img
                         src={currentTrack.coverUrl}
                         alt={currentTrack.albumTitle}
@@ -105,11 +105,11 @@ export function QueueDrawer() {
                         >
                           {currentTrack.title}
                         </p>
-                        <p className="truncate text-xs text-zinc-400">
+                        <p className="truncate text-xs text-[#f4b6c2]/80">
                           {currentTrack.artist}
                         </p>
                       </div>
-                      <span className="font-mono-tabular text-xs text-zinc-400">
+                      <span className="font-mono-tabular text-xs text-[#f4b6c2]/80">
                         {formatTime(currentTrack.duration)}
                       </span>
                     </div>
@@ -117,14 +117,14 @@ export function QueueDrawer() {
 
                   <div>
                     <div className="mb-2 flex items-center justify-between px-1">
-                      <p className="text-xs font-medium text-zinc-400">
+                      <p className="text-xs font-medium text-[#f4b6c2]/80">
                         Queue ({queue.length})
                       </p>
                       {queue.length > 1 && (
                         <button
                           type="button"
                           onClick={clearQueue}
-                          className="text-xs text-zinc-400 hover:text-white"
+                          className="text-xs text-[#f4b6c2]/80 hover:text-[#f9bec7]"
                         >
                           Clear
                         </button>
@@ -137,7 +137,7 @@ export function QueueDrawer() {
                         return (
                           <div
                             key={`${item.id}-${idx}`}
-                            className={`group flex items-center gap-3 rounded-lg p-2 transition-colors ${
+                            className={`group flex items-center gap-3 rounded-none p-2 transition-colors ${
                               isActive
                                 ? 'bg-white/[0.07]'
                                 : 'hover:bg-white/[0.04]'
@@ -174,7 +174,7 @@ export function QueueDrawer() {
                               >
                                 {item.title}
                               </p>
-                              <p className="truncate text-xs text-zinc-400">
+                              <p className="truncate text-xs text-[#f4b6c2]/80">
                                 {item.artist}
                               </p>
                             </button>
@@ -184,7 +184,7 @@ export function QueueDrawer() {
                                 type="button"
                                 onClick={() => removeFromQueue(idx)}
                                 aria-label={`Remove ${item.title} from queue`}
-                                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 opacity-0 transition-opacity hover:bg-white/[0.06] hover:text-rose-400 group-hover:opacity-100"
+                                className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/65 opacity-0 transition-opacity hover:bg-white/[0.06] hover:text-rose-400 group-hover:opacity-100"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -198,7 +198,7 @@ export function QueueDrawer() {
               ) : (
                 <div className="space-y-1">
                   {recentTracks.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-zinc-500">
+                    <p className="py-8 text-center text-sm text-[#f4b6c2]/65">
                       Tracks you play will appear here.
                     </p>
                   ) : (
@@ -207,7 +207,7 @@ export function QueueDrawer() {
                         key={item.id}
                         type="button"
                         onClick={() => playTrack(item)}
-                        className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/[0.04]"
+                        className="flex w-full items-center gap-3 rounded-none p-2 text-left transition-colors hover:bg-white/[0.04]"
                       >
                         <img
                           src={item.coverUrl}
@@ -219,11 +219,11 @@ export function QueueDrawer() {
                           <p className="truncate text-sm font-medium text-zinc-100">
                             {item.title}
                           </p>
-                          <p className="truncate text-xs text-zinc-400">
+                          <p className="truncate text-xs text-[#f4b6c2]/80">
                             {item.artist}
                           </p>
                         </div>
-                        <span className="font-mono-tabular text-xs text-zinc-500">
+                        <span className="font-mono-tabular text-xs text-[#f4b6c2]/65">
                           {formatTime(item.duration)}
                         </span>
                       </button>

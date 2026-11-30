@@ -115,7 +115,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           onSubmit={handleSearchSubmit}
           className="relative w-full sm:max-w-xs"
         >
-          <div className="shadow-burgundy-sm relative z-10 overflow-hidden rounded-xl border border-white/[0.1] bg-[#2a0c17]/90 backdrop-blur-sm transition-colors duration-300 focus-within:border-[#7b2848] focus-within:bg-[#3a1120]/95">
+          <div className="ios-glass-surface ios-glass-search relative z-10 overflow-hidden rounded-none border transition-colors duration-300">
             <WaterRippleSurface subtle />
             <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#f4b6c2]" />
             <input
@@ -133,7 +133,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
       {/* Featured Album Hero */}
       <section
         aria-label="Featured Release"
-        className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#4c182b]/75 p-4 backdrop-blur-md sm:p-8"
+        className="ios-glass-surface relative overflow-hidden rounded-none border p-4 sm:p-8"
       >
         {/* Interactive cursor-reactive water ripple simulation */}
         <WaterRippleSurface accentColor={featuredAlbum.accentColor} ambient />
@@ -163,17 +163,17 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           </button>
 
           <div className="min-w-0 flex-1 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-              <span className="font-medium text-[#f4b6c2]">Featured Album</span>
-              <span aria-hidden="true" className="text-zinc-600">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#f4b6c2]">
+              <span className="font-medium text-[#f9bec7]">Featured Album</span>
+              <span aria-hidden="true" className="text-[#f4b6c2]/50">
                 ·
               </span>
               <span>{featuredAlbum.genre}</span>
-              <span aria-hidden="true" className="text-zinc-600">
+              <span aria-hidden="true" className="text-[#f4b6c2]/50">
                 ·
               </span>
               <span className="font-mono-tabular">{featuredAlbum.year}</span>
-              <span aria-hidden="true" className="text-zinc-600">
+              <span aria-hidden="true" className="text-[#f4b6c2]/50">
                 ·
               </span>
               <span className="font-mono-tabular">
@@ -185,12 +185,12 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
               <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl text-balance">
                 {featuredAlbum.title}
               </h2>
-              <p className="mt-1 text-base font-medium text-zinc-300">
+              <p className="mt-1 text-base font-medium text-[#f4b6c2]">
                 {featuredAlbum.artist}
               </p>
             </div>
 
-            <p className="max-w-xl text-sm leading-relaxed text-zinc-400">
+            <p className="max-w-xl text-sm leading-relaxed text-[#f4b6c2]/80">
               {featuredAlbum.description}
             </p>
 
@@ -216,7 +216,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
               <button
                 type="button"
                 onClick={() => setNowPlayingOpen(true)}
-                className="flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/[0.09] whitespace-nowrap"
+                className="ios-glass flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium text-[#f7cad0] transition-all whitespace-nowrap"
               >
                 <AudioWaveform className="h-4 w-4" />
                 <span>Visualizer</span>
@@ -227,7 +227,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                 onClick={() =>
                   onNavigate({ section: 'album', id: featuredAlbum.id })
                 }
-                className="flex items-center gap-1 px-2 py-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white whitespace-nowrap"
+                className="flex items-center gap-1 px-2 py-2 text-sm font-medium text-[#f4b6c2] transition-colors hover:text-white whitespace-nowrap"
               >
                 <span>View Tracklist</span>
                 <ChevronRight className="h-4 w-4" />
@@ -247,7 +247,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
             <button
               type="button"
               onClick={() => onNavigate({ section: 'library' })}
-              className="text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+              className="text-xs font-medium text-[#f4b6c2]/80 transition-colors hover:text-[#f9bec7]"
             >
               See all
             </button>
@@ -263,10 +263,10 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                   onClick={() =>
                     active ? togglePlayPause() : playTrack(track)
                   }
-                  className={`shadow-burgundy-sm group flex items-center gap-3 rounded-xl border p-2 text-left transition-colors duration-200 ${
+                  className={`ios-glass-surface group flex items-center gap-3 rounded-xl border p-2 text-left transition-all duration-200 ${
                     active
-                      ? 'border-white/[0.14] bg-white/[0.08]'
-                      : 'border-white/[0.06] bg-white/[0.025] hover:bg-white/[0.06]'
+                      ? 'border-white/[0.3]'
+                      : 'hover:border-white/[0.26]'
                   }`}
                 >
                   <img
@@ -286,7 +286,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                     >
                       {track.title}
                     </p>
-                    <p className="truncate text-xs text-zinc-400">
+                    <p className="truncate text-xs text-[#f4b6c2]/80">
                       {track.artist}
                     </p>
                   </div>
@@ -319,7 +319,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
           <button
             type="button"
             onClick={() => onNavigate({ section: 'explore' })}
-            className="text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+            className="text-xs font-medium text-[#f4b6c2]/80 transition-colors hover:text-[#f9bec7]"
           >
             Explore catalog
           </button>
@@ -353,7 +353,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                   <p className="truncate text-sm font-medium text-zinc-100">
                     {track.title}
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-zinc-400">
+                  <p className="mt-0.5 truncate text-xs text-[#f4b6c2]/80">
                     {track.artist} · {track.genre}
                   </p>
                 </div>
@@ -402,7 +402,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                   >
                     {album.title}
                   </button>
-                  <p className="mt-0.5 truncate text-xs text-zinc-400">
+                  <p className="mt-0.5 truncate text-xs text-[#f4b6c2]/80">
                     {album.artist} · {album.year}
                   </p>
                 </div>
@@ -443,7 +443,7 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
                   <p className="truncate text-sm font-medium text-zinc-100">
                     {album.title}
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-zinc-400">
+                  <p className="mt-0.5 truncate text-xs text-[#f4b6c2]/80">
                     {album.artist}
                   </p>
                 </div>

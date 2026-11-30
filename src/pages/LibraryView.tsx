@@ -43,7 +43,7 @@ export function LibraryView({
           <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Your Library
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[#f4b6c2]/80">
             Saved playlists, liked tracks, and listening history.
           </p>
         </div>
@@ -51,7 +51,7 @@ export function LibraryView({
         <button
           type="button"
           onClick={onCreatePlaylist}
-          className="flex items-center gap-2 self-start rounded-xl bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
+          className="flex items-center gap-2 self-start rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           <span>New Playlist</span>
@@ -60,13 +60,13 @@ export function LibraryView({
 
       {/* Account Cloud Sync Card */}
       {!user && (
-        <div className="shadow-burgundy relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="ios-glass-surface shadow-burgundy relative flex flex-col gap-4 overflow-hidden rounded-none border p-5 sm:flex-row sm:items-center sm:justify-between">
           <WaterRippleSurface />
           <div className="relative z-10">
             <h2 className="font-display text-base font-semibold text-white">
               Sync Your Library Across Devices
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-400">
+            <p className="mt-0.5 text-xs text-[#f4b6c2]/80">
               Sign in with Google to persist playlists, favorites, and visualizer preferences in the cloud.
             </p>
           </div>
@@ -74,7 +74,7 @@ export function LibraryView({
             type="button"
             disabled={authLoading}
             onClick={() => void signInWithGoogle()}
-            className="relative z-10 shrink-0 rounded-xl border border-white/[0.15] bg-white/[0.08] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.14] whitespace-nowrap disabled:opacity-50"
+            className="ios-glass relative z-10 shrink-0 rounded-none border px-4 py-2.5 text-xs font-semibold text-white transition-all whitespace-nowrap disabled:opacity-50"
           >
             {authLoading ? 'Connecting...' : 'Sign in with Google'}
           </button>
@@ -102,7 +102,7 @@ export function LibraryView({
               <button
                 type="button"
                 onClick={() => onNavigate({ section: 'playlists' })}
-                className="text-xs font-medium text-zinc-400 hover:text-white"
+                className="text-xs font-medium text-[#f4b6c2]/80 hover:text-[#f9bec7]"
               >
                 Manage playlists
               </button>
@@ -127,7 +127,7 @@ export function LibraryView({
                     <p className="font-display text-base font-semibold text-white">
                       Liked Songs
                     </p>
-                    <p className="font-mono-tabular mt-0.5 text-xs text-zinc-300">
+                    <p className="font-mono-tabular mt-0.5 text-xs text-[#f4b6c2]">
                       {favoriteTracks.length}{' '}
                       {favoriteTracks.length === 1 ? 'track' : 'tracks'}
                     </p>
@@ -186,7 +186,7 @@ export function LibraryView({
                       <p className="truncate text-sm font-medium text-zinc-100">
                         {pl.name}
                       </p>
-                      <p className="font-mono-tabular text-xs text-zinc-400">
+                      <p className="font-mono-tabular text-xs text-[#f4b6c2]/80">
                         {pl.trackIds.length}{' '}
                         {pl.trackIds.length === 1 ? 'track' : 'tracks'}
                       </p>
@@ -199,7 +199,7 @@ export function LibraryView({
                 <button
                   type="button"
                   onClick={onCreatePlaylist}
-                  className="shadow-burgundy-sm relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-white/[0.14] bg-white/[0.02] p-4 text-center text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
+                  className="ios-glass-surface shadow-burgundy-sm relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-none border border-dashed border-[#f4b6c2]/30 p-4 text-center text-[#f4b6c2]/80 transition-colors hover:border-white/35 hover:text-[#f9bec7]"
                 >
                   <WaterRippleSurface />
                   <ListMusic className="relative z-10 h-6 w-6" />
@@ -215,14 +215,14 @@ export function LibraryView({
               Recently Played
             </h2>
             {recentTracks.length === 0 ? (
-              <div className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-8 text-center">
+              <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border p-8 text-center">
                 <WaterRippleSurface />
-                <p className="relative z-10 text-sm text-zinc-400">
+                <p className="relative z-10 text-sm text-[#f4b6c2]/80">
                   Play any track to start building your listening history.
                 </p>
               </div>
             ) : (
-              <div className="shadow-burgundy divide-y divide-white/[0.04] rounded-2xl border border-white/[0.07] bg-white/[0.015] p-2">
+              <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
                 {recentTracks.map((track, idx) => (
                   <TrackRow
                     key={track.id}

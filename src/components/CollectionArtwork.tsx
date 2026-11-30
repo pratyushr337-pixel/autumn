@@ -73,7 +73,7 @@ export function CollectionArtwork({
         <circle cx="60" cy="60" r="14" fill={accentColor} fillOpacity="0.35" />
       </svg>
 
-      <div className="relative z-10 font-mono-tabular text-[11px] text-zinc-400">
+      <div className="relative z-10 font-mono-tabular text-[11px] text-[#f4b6c2]/80">
         {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}
       </div>
 

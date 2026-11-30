@@ -117,7 +117,7 @@ export function SearchView({
         </h1>
 
         <div className="relative max-w-2xl">
-          <div className="shadow-burgundy-sm relative z-10 overflow-hidden rounded-xl border border-white/[0.1] bg-[#2a0c17]/90 backdrop-blur-sm transition-colors duration-300 focus-within:border-[#7b2848] focus-within:bg-[#3a1120]/95">
+          <div className="ios-glass-surface ios-glass-search shadow-burgundy-sm relative z-10 overflow-hidden rounded-none border transition-colors duration-300">
             <WaterRippleSurface subtle />
             <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#f4b6c2]" />
             <input
@@ -134,7 +134,7 @@ export function SearchView({
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-white"
+                className="absolute right-3 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -146,17 +146,17 @@ export function SearchView({
       {/* Filters */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-medium text-zinc-500">Genre</span>
+          <span className="mr-1 text-xs font-medium text-[#f4b6c2]/65">Genre</span>
           <div className="flex flex-wrap gap-1.5">
             {GENRES.map((genre) => (
               <button
                 key={genre}
                 type="button"
                 onClick={() => setSelectedGenre(genre)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedGenre === genre
                     ? 'bg-white text-zinc-950'
-                    : 'border border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07]'
+                    : 'ios-glass border text-[#f4b6c2]'
                 }`}
               >
                 {genre}
@@ -167,16 +167,16 @@ export function SearchView({
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-medium text-zinc-500">Mood</span>
+            <span className="mr-1 text-xs font-medium text-[#f4b6c2]/65">Mood</span>
             {MOODS.map((mood) => (
               <button
                 key={mood}
                 type="button"
                 onClick={() => setSelectedMood(mood)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-none px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedMood === mood
                     ? 'bg-white/[0.16] text-white'
-                    : 'text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200'
+                    : 'text-[#f4b6c2]/80 hover:bg-white/[0.05] hover:text-[#f7cad0]'
                 }`}
               >
                 {mood}
@@ -187,7 +187,7 @@ export function SearchView({
           <div className="flex items-center gap-2">
             <label
               htmlFor="artist-filter"
-              className="text-xs font-medium text-zinc-500"
+              className="text-xs font-medium text-[#f4b6c2]/65"
             >
               Artist
             </label>
@@ -195,7 +195,7 @@ export function SearchView({
               id="artist-filter"
               value={selectedArtist}
               onChange={(e) => setSelectedArtist(e.target.value)}
-              className="rounded-lg border border-white/[0.1] bg-[#471628] px-2.5 py-1 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
+              className="ios-glass rounded-none border px-2.5 py-1 text-xs text-[#f7cad0] focus:border-white/30 focus:outline-none"
             >
               {artists.map((artist) => (
                 <option key={artist} value={artist}>
@@ -219,18 +219,18 @@ export function SearchView({
 
       {/* Results */}
       {matchingTracks.length === 0 && matchingAlbums.length === 0 ? (
-        <div className="shadow-burgundy relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6 py-12 text-center">
+        <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border px-6 py-12 text-center">
           <WaterRippleSurface />
-          <p className="relative z-10 text-sm font-medium text-zinc-200">
+          <p className="relative z-10 text-sm font-medium text-[#f7cad0]">
             No matching songs, artists, or albums found.
           </p>
-          <p className="relative z-10 mt-1 text-xs text-zinc-500">
+          <p className="relative z-10 mt-1 text-xs text-[#f4b6c2]/70">
             Try clearing one of your active genre, mood, or artist filters.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="relative z-10 mt-4 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
+            className="relative z-10 mt-4 rounded-none bg-white px-4 py-2 text-xs font-semibold text-zinc-950"
           >
             Reset All Filters
           </button>
@@ -270,7 +270,7 @@ export function SearchView({
                       <p className="mt-2 truncate text-sm font-medium text-zinc-100">
                         {album.title}
                       </p>
-                      <p className="truncate text-xs text-zinc-400">
+                      <p className="truncate text-xs text-[#f4b6c2]/80">
                         {album.artist}
                       </p>
                     </div>
@@ -285,7 +285,7 @@ export function SearchView({
               <h2 className="font-display text-base font-semibold text-white">
                 Tracks ({matchingTracks.length})
               </h2>
-              <div className="shadow-burgundy divide-y divide-white/[0.04] rounded-2xl border border-white/[0.07] bg-white/[0.015] p-2">
+              <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
                 {matchingTracks.map((track, idx) => (
                   <TrackRow
                     key={track.id}

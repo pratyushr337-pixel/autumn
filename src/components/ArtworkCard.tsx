@@ -77,12 +77,12 @@ export const ArtworkCard = memo(function ArtworkCard({
             background: `radial-gradient(circle at 30% 25%, ${accentColor}40, #4c182b 75%)`,
           }}
         >
-          <Disc3 className="mb-2 h-10 w-10 text-zinc-300/70" />
-          <span className="line-clamp-2 text-xs font-medium text-zinc-200">
+          <Disc3 className="mb-2 h-10 w-10 text-[#f4b6c2]/70" />
+          <span className="line-clamp-2 text-xs font-medium text-[#f7cad0]">
             {title}
           </span>
           {subtitle && (
-            <span className="mt-1 line-clamp-1 text-[11px] text-zinc-400">
+            <span className="mt-1 line-clamp-1 text-[11px] text-[#f4b6c2]/80">
               {subtitle}
             </span>
           )}

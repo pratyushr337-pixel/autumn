@@ -139,7 +139,7 @@ export function Sidebar({
   return (
     <aside
       style={{ width }}
-      className="relative z-10 hidden md:flex md:shrink-0 md:flex-col border-r border-white/[0.08] bg-[#2e0d19]/80 backdrop-blur-xl pb-24"
+      className="ios-glass-sidebar relative z-10 hidden md:flex md:shrink-0 md:flex-col border-r pb-24"
     >
       {/* Brand Wordmark */}
       <div className="flex h-16 items-center px-5">
@@ -147,7 +147,7 @@ export function Sidebar({
           type="button"
           onClick={() => onNavigate({ section: 'home' })}
           aria-label="Autumn Home"
-          className="font-display text-3xl leading-none font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 rounded"
+          className="font-display text-3xl leading-none font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfff00]/50 rounded-none"
         >
           <InteractiveText
             as="span"
@@ -171,7 +171,7 @@ export function Sidebar({
               key={section}
               type="button"
               onClick={() => onNavigate({ section })}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50 ${
+              className={`flex w-full items-center justify-between gap-2 rounded-none px-3 py-2.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50 ${
                 isActive
                   ? 'bg-[#f4b6c2]/18 text-[#f9bec7] shadow-[inset_0_0_0_1px_rgba(244,182,194,0.22)]'
                   : 'text-[#f4b6c2]/80 hover:bg-[#f4b6c2]/10 hover:text-[#f7cad0]'
@@ -208,7 +208,7 @@ export function Sidebar({
             type="button"
             onClick={onCreatePlaylist}
             aria-label="Create new playlist"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#f4b6c2]/80 transition-colors hover:bg-[#f4b6c2]/12 hover:text-[#f7cad0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-none text-[#f4b6c2]/80 transition-colors hover:bg-[#f4b6c2]/12 hover:text-[#f7cad0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -228,7 +228,7 @@ export function Sidebar({
                   key={pl.id}
                   type="button"
                   onClick={() => onNavigate({ section: 'playlist', id: pl.id })}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50 ${
+                  className={`flex w-full items-center justify-between rounded-none px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50 ${
                     active
                       ? 'bg-[#f4b6c2]/18 font-medium text-[#f9bec7]'
                       : 'text-[#f4b6c2]/75 hover:bg-[#f4b6c2]/10 hover:text-[#f7cad0]'
@@ -250,7 +250,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onOpenShortcuts}
-          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#f4b6c2]/80 transition-colors hover:bg-[#f4b6c2]/10 hover:text-[#f7cad0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50"
+          className="flex w-full items-center gap-2.5 rounded-none px-3 py-2 text-xs font-medium text-[#f4b6c2]/80 transition-colors hover:bg-[#f4b6c2]/10 hover:text-[#f7cad0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50"
         >
           <Keyboard className="h-3.5 w-3.5 shrink-0 text-[#f4b6c2]" />
           <span className="truncate">Keyboard Shortcuts</span>

@@ -56,7 +56,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
         <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Explore
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm text-[#f4b6c2]/80">
           Curated studio sessions by mood, tempo, and sonic texture.
         </p>
       </div>
@@ -96,7 +96,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
                 <p className="truncate text-sm font-medium text-zinc-100">
                   {col.title}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-xs text-zinc-400">
+                <p className="mt-0.5 line-clamp-2 text-xs text-[#f4b6c2]/80">
                   {col.subtitle}
                 </p>
               </div>
@@ -114,10 +114,10 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
                 key={m}
                 type="button"
                 onClick={() => setMood(m)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-none px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   mood === m
                     ? 'bg-white text-zinc-950'
-                    : 'border border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07]'
+                    : 'ios-glass border text-[#f4b6c2]'
                 }`}
               >
                 {m}
@@ -126,7 +126,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="explore-sort" className="text-xs text-zinc-500">
+            <label htmlFor="explore-sort" className="text-xs text-[#f4b6c2]/65">
               Sort
             </label>
             <select
@@ -135,7 +135,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
               onChange={(e) =>
                 setSortBy(e.target.value as 'featured' | 'bpm' | 'duration')
               }
-              className="rounded-lg border border-white/[0.1] bg-[#471628] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-white/25 focus:outline-none"
+              className="ios-glass rounded-none border px-2.5 py-1.5 text-xs text-[#f7cad0] focus:border-white/30 focus:outline-none"
             >
               <option value="featured">Curated Order</option>
               <option value="bpm">Tempo (BPM)</option>
@@ -144,7 +144,7 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
           </div>
         </div>
 
-        <div className="shadow-burgundy divide-y divide-white/[0.04] rounded-2xl border border-white/[0.07] bg-white/[0.015] p-2">
+        <div className="ios-glass-surface shadow-burgundy divide-y divide-white/[0.06] rounded-none border p-2">
           {filteredTracks.map((track, idx) => (
             <TrackRow
               key={track.id}

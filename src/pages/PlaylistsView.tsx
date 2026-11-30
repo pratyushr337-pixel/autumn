@@ -27,7 +27,7 @@ export function PlaylistsView({
           <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Playlists
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[#f4b6c2]/80">
             Create, rename, and organize your personal listening sequences.
           </p>
         </div>
@@ -35,7 +35,7 @@ export function PlaylistsView({
         <button
           type="button"
           onClick={onCreatePlaylist}
-          className="flex items-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
+          className="flex items-center gap-2 self-start rounded-none bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           <span>New Playlist</span>
@@ -43,18 +43,18 @@ export function PlaylistsView({
       </div>
 
       {playlists.length === 0 ? (
-        <div className="shadow-burgundy relative overflow-hidden rounded-2xl border border-dashed border-white/[0.14] bg-white/[0.02] px-6 py-16 text-center">
+        <div className="ios-glass-surface shadow-burgundy relative overflow-hidden rounded-none border border-dashed border-[#f4b6c2]/30 px-6 py-16 text-center">
           <WaterRippleSurface />
           <p className="font-display relative z-10 text-lg font-semibold text-white">
             No playlists created yet
           </p>
-          <p className="relative z-10 mx-auto mt-1 max-w-md text-sm text-zinc-400">
+          <p className="relative z-10 mx-auto mt-1 max-w-md text-sm text-[#f4b6c2]/80">
             Build your first custom playlist for late-night focus, studio listening, or weekend drives.
           </p>
           <button
             type="button"
             onClick={onCreatePlaylist}
-            className="relative z-10 mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
+            className="relative z-10 mt-5 inline-flex items-center gap-2 rounded-none bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
           >
             <Plus className="h-4 w-4" />
             <span>Create First Playlist</span>
@@ -70,7 +70,7 @@ export function PlaylistsView({
             return (
               <div
                 key={pl.id}
-                className="shadow-burgundy group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition-colors hover:bg-white/[0.04]"
+                className="ios-glass-surface shadow-burgundy group relative flex flex-col overflow-hidden rounded-none border p-3.5 transition-all hover:border-white/30"
               >
                 <WaterRippleSurface accentColor={pl.accentColor} />
                 <div
@@ -110,7 +110,7 @@ export function PlaylistsView({
                     <p className="truncate text-sm font-semibold text-white hover:underline">
                       {pl.name}
                     </p>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-zinc-400">
+                    <p className="mt-0.5 line-clamp-1 text-xs text-[#f4b6c2]/80">
                       {pl.description || `${tracks.length} tracks`}
                     </p>
                   </button>
@@ -120,7 +120,7 @@ export function PlaylistsView({
                       type="button"
                       onClick={() => onEditPlaylist(pl)}
                       aria-label={`Rename ${pl.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/[0.08] hover:text-white"
+                      className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-white/[0.08] hover:text-[#f9bec7]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -128,7 +128,7 @@ export function PlaylistsView({
                       type="button"
                       onClick={() => void deletePlaylist(pl.id)}
                       aria-label={`Delete ${pl.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-rose-500/15 hover:text-rose-400"
+                      className="flex h-8 w-8 items-center justify-center rounded-none text-[#f4b6c2]/80 hover:bg-rose-500/15 hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
