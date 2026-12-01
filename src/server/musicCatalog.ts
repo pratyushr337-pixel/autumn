@@ -1,10 +1,15 @@
 import type { MusicMood, Track } from '../data/catalog.ts';
 
 const AUDIUS_API_BASE = 'https://api.audius.co/v1';
+const AUDIUS_HOST_LIST_URL = 'https://api.audius.co';
 const ITUNES_API_BASE = 'https://itunes.apple.com';
 const AUDIUS_APP_NAME = 'Autumn';
+const UPSTREAM_HEADERS = {
+  Accept: 'application/json',
+  'User-Agent': 'AutumnMusic/1.0 (+https://autumn.music)',
+};
 
-const FALLBACK_COVER = '/src/assets/images/album_nocturne_glass_1795938582962.jpg';
+const FALLBACK_COVER = '/assets/aistudio/New_Project__D45C732__d2f235ed.png';
 
 const ACCENT_PALETTE = [
   { accent: '#f4b6c2', glow: 'rgba(244, 182, 194, 0.28)' },
@@ -280,6 +285,46 @@ function pruneCache<T>(cache: Map<string, CacheEntry<T>>, maxSize = 60) {
   }
 }
 
+let cachedAudiusBase: string | null = null;
+let cachedAudiusBaseExpires = 0;
+
+async function getAudiusApiBases(): Promise<string[]> {
+  const bases = [AUDIUS_API_BASE];
+  if (cachedAudiusBase && cachedAudiusBaseExpires > Date.now()) {
+    bases.push(cachedAudiusBase);
+    return bases;
+  }
+
+  try {
+    const res = await fetch(AUDIUS_HOST_LIST_URL, {
+      headers: UPSTREAM_HEADERS,
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { data?: unknown };
+      if (Array.isArray(json.data)) {
+        for (const host of json.data.slice(0, 3)) {
+          if (typeof host !== 'string') continue;
+          try {
+            const safe = assertSafeHttpsUrl(host).toString().replace(/\/+$/, '');
+            const base = `${safe}/v1`;
+            if (!bases.includes(base)) bases.push(base);
+            if (!cachedAudiusBase) {
+              cachedAudiusBase = base;
+              cachedAudiusBaseExpires = Date.now() + 10 * 60 * 1000;
+            }
+          } catch {
+            // Skip invalid host
+          }
+        }
+      }
+    }
+  } catch {
+    // Keep primary base
+  }
+  return bases;
+}
+
 export async function fetchTrendingOnlineTracks(limit = 14): Promise<Track[]> {
   const clampedLimit = Math.max(1, Math.min(24, Math.floor(limit)));
   const cacheKey = `trending:${clampedLimit}`;
@@ -288,20 +333,59 @@ export async function fetchTrendingOnlineTracks(limit = 14): Promise<Track[]> {
     return cached.value;
   }
 
-  const url = `${AUDIUS_API_BASE}/tracks/trending?limit=${clampedLimit}&app_name=${AUDIUS_APP_NAME}`;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) {
-    throw new Error(`Audius trending returned ${res.status}`);
+  let tracks: Track[] = [];
+  const bases = await getAudiusApiBases();
+  for (const base of bases) {
+    try {
+      const url = `${base}/tracks/trending?limit=${clampedLimit}&app_name=${AUDIUS_APP_NAME}`;
+      const res = await fetch(url, {
+        headers: UPSTREAM_HEADERS,
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) continue;
+      const json = (await res.json()) as { data?: AudiusApiTrack[] };
+      const mapped = Array.isArray(json.data)
+        ? json.data
+            .map((item) => mapAudiusTrack(item, true))
+            .filter((t): t is Track => Boolean(t))
+        : [];
+      if (mapped.length > 0) {
+        tracks = mapped;
+        cachedAudiusBase = base;
+        cachedAudiusBaseExpires = Date.now() + 10 * 60 * 1000;
+        break;
+      }
+    } catch {
+      // Try next Audius host
+    }
   }
-  const json = (await res.json()) as { data?: AudiusApiTrack[] };
-  const tracks = Array.isArray(json.data)
-    ? json.data
-        .map((item) => mapAudiusTrack(item, true))
-        .filter((t): t is Track => Boolean(t))
-    : [];
+
+  // Fallback to iTunes popular hits if Audius nodes are unreachable from cloud region
+  if (tracks.length === 0) {
+    try {
+      const res = await fetch(
+        `${ITUNES_API_BASE}/search?term=top%20hits&media=music&entity=song&limit=${clampedLimit}`,
+        {
+          headers: UPSTREAM_HEADERS,
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { results?: ItunesApiTrack[] };
+        tracks = Array.isArray(data.results)
+          ? data.results
+              .map((item) => mapItunesTrack(item))
+              .filter((t): t is Track => Boolean(t))
+          : [];
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  if (tracks.length === 0) {
+    throw new Error('Online music providers are temporarily unreachable.');
+  }
 
   trendingCache.set(cacheKey, {
     value: tracks,
@@ -328,31 +412,51 @@ export async function searchOnlineTracks(rawQuery: string): Promise<{
   }
 
   const encoded = encodeURIComponent(cleanQuery);
+  const audiusSearchTask = (async () => {
+    const bases = await getAudiusApiBases();
+    for (const base of bases) {
+      try {
+        const r = await fetch(
+          `${base}/tracks/search?query=${encoded}&limit=12&app_name=${AUDIUS_APP_NAME}`,
+          {
+            headers: UPSTREAM_HEADERS,
+            signal: AbortSignal.timeout(8000),
+          }
+        );
+        if (!r.ok) continue;
+        const data = (await r.json()) as { data?: AudiusApiTrack[] };
+        const mapped = Array.isArray(data.data)
+          ? data.data
+              .map((item) => mapAudiusTrack(item, false))
+              .filter((t): t is Track => Boolean(t))
+          : [];
+        if (mapped.length > 0) return mapped;
+      } catch {
+        // Try next node
+      }
+    }
+    return [] as Track[];
+  })();
+
+  const itunesSearchTask = fetch(
+    `${ITUNES_API_BASE}/search?term=${encoded}&media=music&entity=song&limit=12`,
+    {
+      headers: UPSTREAM_HEADERS,
+      signal: AbortSignal.timeout(8000),
+    }
+  ).then(async (r) => {
+    if (!r.ok) return [] as Track[];
+    const data = (await r.json()) as { results?: ItunesApiTrack[] };
+    return Array.isArray(data.results)
+      ? data.results
+          .map((item) => mapItunesTrack(item))
+          .filter((t): t is Track => Boolean(t))
+      : [];
+  });
+
   const [audiusResult, itunesResult] = await Promise.allSettled([
-    fetch(`${AUDIUS_API_BASE}/tracks/search?query=${encoded}&limit=12&app_name=${AUDIUS_APP_NAME}`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(8000),
-    }).then(async (r) => {
-      if (!r.ok) return [] as Track[];
-      const data = (await r.json()) as { data?: AudiusApiTrack[] };
-      return Array.isArray(data.data)
-        ? data.data
-            .map((item) => mapAudiusTrack(item, false))
-            .filter((t): t is Track => Boolean(t))
-        : [];
-    }),
-    fetch(`${ITUNES_API_BASE}/search?term=${encoded}&media=music&entity=song&limit=12`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(8000),
-    }).then(async (r) => {
-      if (!r.ok) return [] as Track[];
-      const data = (await r.json()) as { results?: ItunesApiTrack[] };
-      return Array.isArray(data.results)
-        ? data.results
-            .map((item) => mapItunesTrack(item))
-            .filter((t): t is Track => Boolean(t))
-        : [];
-    }),
+    audiusSearchTask,
+    itunesSearchTask,
   ]);
 
   const audius = audiusResult.status === 'fulfilled' ? audiusResult.value : [];
@@ -360,11 +464,13 @@ export async function searchOnlineTracks(rawQuery: string): Promise<{
   const tracks = [...itunes, ...audius];
 
   const payload = { audius, itunes, tracks };
-  searchCache.set(cacheKey, {
-    value: payload,
-    expiresAt: Date.now() + 3 * 60 * 1000,
-  });
-  pruneCache(searchCache, 50);
+  if (tracks.length > 0) {
+    searchCache.set(cacheKey, {
+      value: payload,
+      expiresAt: Date.now() + 3 * 60 * 1000,
+    });
+    pruneCache(searchCache, 50);
+  }
   return payload;
 }
 
@@ -396,7 +502,7 @@ export async function lookupOnlineTracksByIds(ids: string[]): Promise<Track[]> {
       fetch(
         `${ITUNES_API_BASE}/lookup?id=${encodeURIComponent(missingItunes.join(','))}`,
         {
-          headers: { Accept: 'application/json' },
+          headers: UPSTREAM_HEADERS,
           signal: AbortSignal.timeout(8000),
         }
       )
@@ -413,12 +519,13 @@ export async function lookupOnlineTracksByIds(ids: string[]): Promise<Track[]> {
     );
   }
 
+  const audiusBase = cachedAudiusBase || AUDIUS_API_BASE;
   for (const rawId of missingAudius.slice(0, 10)) {
     tasks.push(
       fetch(
-        `${AUDIUS_API_BASE}/tracks/${encodeURIComponent(rawId)}?app_name=${AUDIUS_APP_NAME}`,
+        `${audiusBase}/tracks/${encodeURIComponent(rawId)}?app_name=${AUDIUS_APP_NAME}`,
         {
-          headers: { Accept: 'application/json' },
+          headers: UPSTREAM_HEADERS,
           signal: AbortSignal.timeout(8000),
         }
       )
@@ -444,7 +551,7 @@ export async function resolveItunesPreviewUrl(rawTrackId: string): Promise<strin
   const res = await fetch(
     `${ITUNES_API_BASE}/lookup?id=${encodeURIComponent(rawTrackId)}`,
     {
-      headers: { Accept: 'application/json' },
+      headers: UPSTREAM_HEADERS,
       signal: AbortSignal.timeout(8000),
     }
   );

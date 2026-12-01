@@ -8,9 +8,12 @@ import {
 } from 'lucide-react';
 import {
   getTrackById,
-  registerOnlineTracks,
   type Track,
 } from '../data/catalog';
+import {
+  fetchTrendingTracks,
+  searchTracksOnline,
+} from '../services/onlineMusic';
 import { getTimeGreeting } from '../utils/format';
 import { useAuth } from '../context/AuthContext';
 import { usePlayer } from '../context/PlayerContext';
@@ -50,44 +53,32 @@ export function HomeView({ onNavigate, onQuickSearch }: HomeViewProps) {
   const [onlineLoading, setOnlineLoading] = useState(true);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     Promise.allSettled([
-      fetch('/api/music/trending?limit=16').then((res) =>
-        res.ok ? res.json() : null
-      ),
-      fetch('/api/music/search?q=arijit%20singh').then((res) =>
-        res.ok ? res.json() : null
-      ),
+      fetchTrendingTracks(16, controller.signal),
+      searchTracksOnline('arijit singh', controller.signal),
     ])
       .then(([trendRes, hitsRes]) => {
-        if (cancelled) return;
-        const trendData =
-          trendRes.status === 'fulfilled'
-            ? (trendRes.value as { tracks?: Track[] } | null)
-            : null;
+        if (controller.signal.aborted) return;
+        const trendingList =
+          trendRes.status === 'fulfilled' ? trendRes.value : [];
         const hitsData =
-          hitsRes.status === 'fulfilled'
-            ? (hitsRes.value as { itunes?: Track[] } | null)
-            : null;
-
-        const trendingList = Array.isArray(trendData?.tracks)
-          ? trendData.tracks
+          hitsRes.status === 'fulfilled' ? hitsRes.value : null;
+        const hitsList = hitsData
+          ? hitsData.itunes.length > 0
+            ? hitsData.itunes
+            : hitsData.tracks
           : [];
-        const hitsList = Array.isArray(hitsData?.itunes) ? hitsData.itunes : [];
 
-        const all = [...trendingList, ...hitsList];
-        if (all.length > 0) {
-          registerOnlineTracks(all);
-        }
         setOnlineTrending(trendingList);
         setPopularHits(hitsList);
       })
       .finally(() => {
-        if (!cancelled) setOnlineLoading(false);
+        if (!controller.signal.aborted) setOnlineLoading(false);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 

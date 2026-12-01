@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Globe, Loader2 } from 'lucide-react';
-import { registerOnlineTracks, type Track } from '../data/catalog';
+import type { Track } from '../data/catalog';
+import {
+  fetchTrendingTracks,
+  searchTracksOnline,
+} from '../services/onlineMusic';
 import { TrackRow } from '../components/TrackRow';
 
 interface ExploreViewProps {
@@ -25,32 +29,28 @@ export function ExploreView({ onOpenAddToPlaylist }: ExploreViewProps) {
     const channel =
       EXPLORE_CHANNELS.find((c) => c.id === activeChannel) ??
       EXPLORE_CHANNELS[0];
-    let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
 
-    const endpoint = channel.query
-      ? `/api/music/search?q=${encodeURIComponent(channel.query)}`
-      : '/api/music/trending?limit=20';
+    const request = channel.query
+      ? searchTracksOnline(channel.query, controller.signal).then((r) => r.tracks)
+      : fetchTrendingTracks(20, controller.signal);
 
-    fetch(endpoint)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tracks?: Track[] } | null) => {
-        if (cancelled) return;
-        const list = Array.isArray(data?.tracks) ? data.tracks : [];
-        if (list.length > 0) {
-          registerOnlineTracks(list);
+    request
+      .then((list) => {
+        if (!controller.signal.aborted) {
+          setTracks(list);
         }
-        setTracks(list);
       })
       .catch(() => {
-        if (!cancelled) setTracks([]);
+        if (!controller.signal.aborted) setTracks([]);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [activeChannel]);
 

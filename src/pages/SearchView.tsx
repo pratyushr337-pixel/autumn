@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Globe, Loader2, Search, X } from 'lucide-react';
-import { registerOnlineTracks, type Track } from '../data/catalog';
+import type { Track } from '../data/catalog';
+import {
+  fetchTrendingTracks,
+  searchTracksOnline,
+} from '../services/onlineMusic';
 import { TrackRow } from '../components/TrackRow';
 import { WaterRippleSurface } from '../components/WaterRippleSurface';
 import type { RouteState } from '../types/navigation';
@@ -42,20 +46,16 @@ export function SearchView({
 
   // Load trending online songs when search box is empty
   useEffect(() => {
-    let cancelled = false;
-    fetch('/api/music/trending?limit=12')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tracks?: Track[] } | null) => {
-        if (cancelled) return;
-        const list = Array.isArray(data?.tracks) ? data.tracks : [];
-        if (list.length > 0) {
-          registerOnlineTracks(list);
+    const controller = new AbortController();
+    fetchTrendingTracks(12, controller.signal)
+      .then((list) => {
+        if (!controller.signal.aborted && list.length > 0) {
           setTrendingFallback(list);
         }
       })
       .catch(() => undefined);
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
@@ -74,28 +74,13 @@ export function SearchView({
 
     const timer = window.setTimeout(async () => {
       try {
-        const res = await fetch(
-          `/api/music/search?q=${encodeURIComponent(trimmed)}`,
-          { signal: controller.signal }
-        );
-        if (!res.ok) {
-          throw new Error('Online search failed');
+        const data = await searchTracksOnline(trimmed, controller.signal);
+        if (!controller.signal.aborted) {
+          setOnlineAudius(data.audius);
+          setOnlineItunes(data.itunes);
         }
-        const data = (await res.json()) as {
-          audius?: Track[];
-          itunes?: Track[];
-          tracks?: Track[];
-        };
-        const audiusList = Array.isArray(data.audius) ? data.audius : [];
-        const itunesList = Array.isArray(data.itunes) ? data.itunes : [];
-        const combined = [...itunesList, ...audiusList];
-        if (combined.length > 0) {
-          registerOnlineTracks(combined);
-        }
-        setOnlineAudius(audiusList);
-        setOnlineItunes(itunesList);
-      } catch (err) {
-        if ((err as Error)?.name !== 'AbortError') {
+      } catch {
+        if (!controller.signal.aborted) {
           setOnlineAudius([]);
           setOnlineItunes([]);
         }

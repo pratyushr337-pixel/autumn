@@ -10,9 +10,12 @@ import React, {
 import {
   EMPTY_PLACEHOLDER_TRACK,
   getTrackById,
-  registerOnlineTracks,
   type Track,
 } from '../data/catalog';
+import {
+  fetchTrendingTracks,
+  resolveFallbackStreamUrl,
+} from '../services/onlineMusic';
 import { useLibrary } from './LibraryContext';
 
 export type RepeatMode = 'off' | 'all' | 'one';
@@ -84,6 +87,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const recordedTrackRef = useRef<string | null>(null);
   const playRequestIdRef = useRef(0);
+  const streamFallbackTriedRef = useRef<Set<string>>(new Set());
 
   // Refs for latest state inside event listeners
   const queueRef = useRef(queue);
@@ -402,14 +406,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   // Seed initial player queue with live trending online songs when ready
   useEffect(() => {
-    let cancelled = false;
-    fetch('/api/music/trending?limit=15')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tracks?: Track[] } | null) => {
-        if (cancelled) return;
-        const tracks = Array.isArray(data?.tracks) ? data.tracks : [];
-        if (tracks.length === 0) return;
-        registerOnlineTracks(tracks);
+    const controller = new AbortController();
+    fetchTrendingTracks(15, controller.signal)
+      .then((tracks) => {
+        if (controller.signal.aborted || tracks.length === 0) return;
         setQueue((prev) => (prev.length === 0 ? tracks : prev));
         setCurrentTrack((prev) => {
           if (prev.id === '__loading__') {
@@ -421,7 +421,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => undefined);
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
@@ -445,7 +445,44 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const handleWaiting = () => setIsBuffering(true);
     const handleCanPlay = () => setIsBuffering(false);
     const handleError = () => {
-      if (!audioEl.getAttribute('src')) return;
+      const currentSrc = audioEl.getAttribute('src');
+      if (!currentSrc) return;
+
+      const track = currentTrackRef.current;
+      if (
+        currentSrc.startsWith('/api/music/stream/') &&
+        !streamFallbackTriedRef.current.has(track.id)
+      ) {
+        streamFallbackTriedRef.current.add(track.id);
+        const reqId = playRequestIdRef.current;
+        void resolveFallbackStreamUrl(track).then((directUrl) => {
+          if (!directUrl || reqId !== playRequestIdRef.current) {
+            setIsBuffering(false);
+            setIsPlaying(false);
+            setAudioError('Audio stream could not be loaded.');
+            return;
+          }
+          audioEl.src = directUrl;
+          audioEl.load();
+          void audioEl.play().then(
+            () => {
+              if (reqId === playRequestIdRef.current) {
+                setIsPlaying(true);
+                setIsBuffering(false);
+              }
+            },
+            () => {
+              if (reqId === playRequestIdRef.current) {
+                setIsBuffering(false);
+                setIsPlaying(false);
+                setAudioError('Audio stream could not be loaded.');
+              }
+            }
+          );
+        });
+        return;
+      }
+
       setIsBuffering(false);
       setIsPlaying(false);
       setAudioError('Audio stream could not be loaded.');

@@ -12,6 +12,7 @@ import {
   registerOnlineTracks,
   type Track,
 } from '../data/catalog';
+import { lookupTracksOnline } from '../services/onlineMusic';
 
 export type VisualizerStyle = 'bars' | 'radial' | 'wave' | 'particles';
 
@@ -139,18 +140,17 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     );
     if (missing.length === 0) return;
 
-    let cancelled = false;
-    fetch(`/api/music/lookup?ids=${encodeURIComponent(missing.slice(0, 25).join(','))}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tracks?: Track[] } | null) => {
-        if (cancelled || !data?.tracks?.length) return;
-        registerOnlineTracks(data.tracks);
+    const controller = new AbortController();
+    lookupTracksOnline(missing.slice(0, 25), controller.signal)
+      .then((tracks) => {
+        if (controller.signal.aborted || tracks.length === 0) return;
+        registerOnlineTracks(tracks);
         setCatalogVersion((v) => v + 1);
       })
       .catch(() => undefined);
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [favoriteIds, playlists, recentTrackIds]);
 
