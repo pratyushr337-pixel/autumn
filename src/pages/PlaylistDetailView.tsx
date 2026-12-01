@@ -1,5 +1,10 @@
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Pencil, Play, Plus, Shuffle, Trash2 } from 'lucide-react';
-import { TRACKS, getTrackById, type Track } from '../data/catalog';
+import {
+  getTrackById,
+  registerOnlineTracks,
+  type Track,
+} from '../data/catalog';
 import { useLibrary, type UserPlaylist } from '../context/LibraryContext';
 import { usePlayer } from '../context/PlayerContext';
 import { formatTime } from '../utils/format';
@@ -28,6 +33,25 @@ export function PlaylistDetailView({
     removeTrackFromPlaylist,
   } = useLibrary();
   const { playTrack } = usePlayer();
+  const [onlineSuggestions, setOnlineSuggestions] = useState<Track[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/music/trending?limit=8')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { tracks?: Track[] } | null) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.tracks) ? data.tracks : [];
+        if (list.length > 0) {
+          registerOnlineTracks(list);
+          setOnlineSuggestions(list);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const playlist = playlists.find((p) => p.id === playlistId);
 
@@ -54,9 +78,9 @@ export function PlaylistDetailView({
 
   const totalDuration = tracks.reduce((sum, t) => sum + t.duration, 0);
 
-  const suggestions = TRACKS.filter(
-    (t) => !playlist.trackIds.includes(t.id)
-  ).slice(0, 5);
+  const suggestions = onlineSuggestions
+    .filter((t) => !playlist.trackIds.includes(t.id))
+    .slice(0, 5);
 
   const handlePlayAll = () => {
     if (tracks.length > 0) {

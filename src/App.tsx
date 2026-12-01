@@ -10,7 +10,7 @@ import { Sidebar } from './components/Sidebar';
 import { MobileNav } from './components/MobileNav';
 import { PlayerBar } from './components/PlayerBar';
 import { InteractiveBackground } from './components/InteractiveBackground';
-import { InteractiveText } from './components/InteractiveText';
+import { BrandLogo } from './components/BrandLogo';
 import { HomeView } from './pages/HomeView';
 
 const NowPlayingOverlay = lazy(() =>
@@ -196,16 +196,9 @@ function AutumnShell() {
                   type="button"
                   onClick={() => setRoute({ section: 'home' })}
                   aria-label="Autumn Home"
-                  className="font-display text-2xl leading-none font-bold tracking-tight text-[#dfff00] transition-colors hover:text-[#e9ff4d] whitespace-nowrap"
+                  className="group flex items-center rounded-md p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4b6c2]/50"
                 >
-                  <InteractiveText
-                    as="span"
-                    text="Autumn"
-                    radius={72}
-                    maxLift={5}
-                    maxScale={0.16}
-                    className="cursor-pointer"
-                  />
+                  <BrandLogo className="h-9 w-9" />
                 </button>
               </div>
 

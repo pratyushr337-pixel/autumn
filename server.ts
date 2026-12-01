@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import path from 'path';
+import { Readable } from 'stream';
+import type { ReadableStream as NodeWebReadableStream } from 'stream/web';
 import { fileURLToPath } from 'url';
 import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 import {
@@ -17,8 +19,16 @@ import {
   toggleFavoriteTrack,
   updateUserPlaylist,
 } from './src/db/library.ts';
-import { synthesizeTrackWav } from './src/audio/synthEngine.ts';
-import { getTrackById } from './src/data/catalog.ts';
+import { isValidTrackId } from './src/data/catalog.ts';
+import {
+  fetchSafeUpstreamAudio,
+  fetchTrendingOnlineTracks,
+  isValidAudiusRawId,
+  isValidItunesRawId,
+  lookupOnlineTracksByIds,
+  resolveItunesPreviewUrl,
+  searchOnlineTracks,
+} from './src/server/musicCatalog.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,48 +43,148 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
 
-// Real same-origin WAV streaming endpoint with HTTP Byte Range (206 Partial Content) support
-app.get('/api/audio/:trackId', (req, res) => {
-  const { trackId } = req.params;
-  const track = getTrackById(trackId);
-  if (!track) {
-    res.status(404).json({ error: 'Track not found' });
-    return;
+// Online catalog: Trending full-length tracks (Audius)
+app.get('/api/music/trending', async (req, res) => {
+  try {
+    const rawLimit = Number(req.query.limit);
+    const limit = Number.isFinite(rawLimit) ? rawLimit : 14;
+    const tracks = await fetchTrendingOnlineTracks(limit);
+    res.json({ tracks });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to load trending tracks.';
+    res.status(502).json({ error: message, tracks: [] });
   }
+});
 
-  const wavBuffer = synthesizeTrackWav(trackId);
-  if (!wavBuffer) {
-    res.status(404).json({ error: 'Audio stream unavailable' });
-    return;
+// Online catalog: Live search across Audius (full tracks) & iTunes (popular hits previews)
+app.get('/api/music/search', async (req, res) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    const result = await searchOnlineTracks(q);
+    res.json(result);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Online music search failed.';
+    res.status(502).json({ error: message, audius: [], itunes: [], tracks: [] });
   }
+});
 
-  const total = wavBuffer.length;
-  const range = req.headers.range;
-
-  res.setHeader('Content-Type', 'audio/wav');
-  res.setHeader('Accept-Ranges', 'bytes');
-  res.setHeader('Cache-Control', 'public, max-age=86400');
-
-  if (range) {
-    const parts = range.replace(/bytes=/, '').split('-');
-    const start = parseInt(parts[0], 10);
-    const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
-
-    if (Number.isNaN(start) || start >= total || end >= total || start > end) {
-      res.status(416).setHeader('Content-Range', `bytes */${total}`).end();
+// Online catalog: Hydrate saved online track IDs across reloads/sessions
+app.get('/api/music/lookup', async (req, res) => {
+  try {
+    const rawIds = typeof req.query.ids === 'string' ? req.query.ids : '';
+    const ids = rawIds
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => isValidTrackId(s) && (s.startsWith('audius:') || s.startsWith('itunes:')));
+    if (ids.length === 0) {
+      res.json({ tracks: [] });
       return;
     }
+    const tracks = await lookupOnlineTracksByIds(ids);
+    res.json({ tracks });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to lookup online tracks.';
+    res.status(502).json({ error: message, tracks: [] });
+  }
+});
 
-    const chunkSize = end - start + 1;
-    res.status(206);
-    res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
-    res.setHeader('Content-Length', chunkSize);
-    res.end(wavBuffer.subarray(start, end + 1));
+async function streamUpstreamAudioResponse(
+  req: express.Request,
+  res: express.Response,
+  upstreamUrl: string,
+  allowedHostSuffixes?: string[]
+) {
+  const controller = new AbortController();
+  req.on('close', () => controller.abort());
+
+  const rangeHeader =
+    typeof req.headers.range === 'string' ? req.headers.range : undefined;
+  const upstream = await fetchSafeUpstreamAudio(
+    upstreamUrl,
+    rangeHeader,
+    allowedHostSuffixes,
+    controller.signal
+  );
+
+  if (!upstream.ok && upstream.status !== 206) {
+    res.status(upstream.status === 404 ? 404 : 502).json({
+      error: 'Upstream audio stream unavailable.',
+    });
     return;
   }
 
-  res.setHeader('Content-Length', total);
-  res.end(wavBuffer);
+  const contentType = upstream.headers.get('content-type') || 'audio/mpeg';
+  const contentLength = upstream.headers.get('content-length');
+  const contentRange = upstream.headers.get('content-range');
+  const acceptRanges = upstream.headers.get('accept-ranges') || 'bytes';
+
+  res.status(upstream.status === 206 ? 206 : 200);
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Accept-Ranges', acceptRanges);
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  if (contentLength) res.setHeader('Content-Length', contentLength);
+  if (contentRange) res.setHeader('Content-Range', contentRange);
+
+  if (!upstream.body) {
+    res.end();
+    return;
+  }
+
+  const nodeStream = Readable.fromWeb(
+    upstream.body as unknown as NodeWebReadableStream
+  );
+  nodeStream.on('error', () => {
+    if (!res.headersSent) {
+      res.status(502).end();
+    } else {
+      res.end();
+    }
+  });
+  nodeStream.pipe(res);
+}
+
+// Same-origin audio proxy for Audius full tracks (enables Web Audio AnalyserNode safely)
+app.get('/api/music/stream/audius/:id', async (req, res) => {
+  const { id } = req.params;
+  if (!isValidAudiusRawId(id)) {
+    res.status(400).json({ error: 'Invalid Audius track ID.' });
+    return;
+  }
+  try {
+    const streamUrl = `https://api.audius.co/v1/tracks/${encodeURIComponent(id)}/stream?app_name=Autumn`;
+    await streamUpstreamAudioResponse(req, res, streamUrl);
+  } catch {
+    if (!res.headersSent) {
+      res.status(502).json({ error: 'Failed to stream Audius track.' });
+    }
+  }
+});
+
+// Same-origin audio proxy for iTunes previews (enables Web Audio AnalyserNode safely)
+app.get('/api/music/stream/itunes/:id', async (req, res) => {
+  const { id } = req.params;
+  if (!isValidItunesRawId(id)) {
+    res.status(400).json({ error: 'Invalid iTunes track ID.' });
+    return;
+  }
+  try {
+    const previewUrl = await resolveItunesPreviewUrl(id);
+    if (!previewUrl) {
+      res.status(404).json({ error: 'Preview unavailable for this track.' });
+      return;
+    }
+    await streamUpstreamAudioResponse(req, res, previewUrl, [
+      'itunes.apple.com',
+      'mzstatic.com',
+    ]);
+  } catch {
+    if (!res.headersSent) {
+      res.status(502).json({ error: 'Failed to stream track preview.' });
+    }
+  }
 });
 
 // Protected: Get or create authenticated user profile + full library state
@@ -134,7 +244,7 @@ app.patch('/api/preferences', requireAuth, async (req: AuthRequest, res) => {
 app.post('/api/favorites/toggle', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { trackId } = req.body as { trackId?: string };
-    if (!trackId || !getTrackById(trackId)) {
+    if (!trackId || !isValidTrackId(trackId)) {
       res.status(400).json({ error: 'Valid trackId is required.' });
       return;
     }
@@ -166,7 +276,7 @@ app.post('/api/playlists', requireAuth, async (req: AuthRequest, res) => {
     }
 
     const validTrackIds = Array.isArray(initialTrackIds)
-      ? initialTrackIds.filter((id) => Boolean(getTrackById(id)))
+      ? initialTrackIds.filter((id) => isValidTrackId(id))
       : [];
 
     const tokenUser = req.user!;
@@ -253,7 +363,7 @@ app.post(
       const playlistId = Number(req.params.id);
       const { trackId } = req.body as { trackId?: string };
 
-      if (!Number.isInteger(playlistId) || !trackId || !getTrackById(trackId)) {
+      if (!Number.isInteger(playlistId) || !trackId || !isValidTrackId(trackId)) {
         res.status(400).json({ error: 'Valid playlist ID and trackId required.' });
         return;
       }
@@ -312,7 +422,7 @@ app.delete(
 app.post('/api/history', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { trackId } = req.body as { trackId?: string };
-    if (!trackId || !getTrackById(trackId)) {
+    if (!trackId || !isValidTrackId(trackId)) {
       res.status(400).json({ error: 'Valid trackId is required.' });
       return;
     }
@@ -347,14 +457,14 @@ app.post('/api/sync', requireAuth, async (req: AuthRequest, res) => {
     const current = await getUserLibraryData(dbUser.id);
     if (current.favoriteIds.length === 0 && Array.isArray(favoriteIds)) {
       for (const tid of favoriteIds) {
-        if (getTrackById(tid)) {
+        if (isValidTrackId(tid)) {
           await toggleFavoriteTrack(dbUser.id, tid);
         }
       }
     }
     if (current.recentTrackIds.length === 0 && Array.isArray(recentTrackIds)) {
       for (const tid of [...recentTrackIds].reverse().slice(0, 10)) {
-        if (getTrackById(tid)) {
+        if (isValidTrackId(tid)) {
           await recordUserPlayHistory(dbUser.id, tid);
         }
       }

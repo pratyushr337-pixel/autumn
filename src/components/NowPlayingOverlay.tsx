@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   Heart,
@@ -18,8 +18,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { usePlayer, usePlayerTime } from '../context/PlayerContext';
 import { useLibrary, type VisualizerStyle } from '../context/LibraryContext';
 import { formatTime } from '../utils/format';
+import { extractArtworkPalette, type ExtractedPalette } from '../utils/colorExtract';
 import { AudioVisualizer } from './AudioVisualizer';
-import { WaterRippleSurface } from './WaterRippleSurface';
 import type { Track } from '../data/catalog';
 
 interface NowPlayingOverlayProps {
@@ -62,7 +62,33 @@ export function NowPlayingOverlay({
     useLibrary();
 
   const [focusMode, setFocusMode] = useState<'split' | 'visualizer'>('split');
+  const [artworkPalette, setArtworkPalette] = useState<ExtractedPalette>({
+    accentColor: currentTrack.accentColor,
+    glowColor: currentTrack.glowColor,
+    secondaryGlow: currentTrack.glowColor,
+  });
   const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setArtworkPalette({
+      accentColor: currentTrack.accentColor,
+      glowColor: currentTrack.glowColor,
+      secondaryGlow: currentTrack.glowColor,
+    });
+    void extractArtworkPalette(
+      currentTrack.coverUrl,
+      currentTrack.accentColor,
+      currentTrack.glowColor
+    ).then((palette) => {
+      if (!cancelled) {
+        setArtworkPalette(palette);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentTrack.id, currentTrack.coverUrl, currentTrack.accentColor, currentTrack.glowColor]);
 
   const liked = isFavorite(currentTrack.id);
   const progressPct =
@@ -85,15 +111,53 @@ export function NowPlayingOverlay({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 28 }}
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#280915]"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0c0609]"
         >
-          {/* Dynamic ambient radial glow derived from current album artwork */}
-          <div
-            className="pointer-events-none absolute inset-0 transition-all duration-700"
-            style={{
-              background: `radial-gradient(circle at 30% 25%, ${currentTrack.glowColor}, transparent 58%), radial-gradient(circle at 75% 75%, ${currentTrack.accentColor}1f, transparent 55%)`,
-            }}
-          />
+          {/* Dynamic full-bleed song-artwork atmospheric backdrop */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <AnimatePresence mode="sync">
+              <motion.div
+                key={currentTrack.coverUrl}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.75, ease: 'easeInOut' }}
+                className="absolute inset-0"
+              >
+                <img
+                  src={currentTrack.coverUrl}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full scale-125 object-cover blur-[85px] saturate-[1.85] brightness-[0.62] sm:blur-[110px]"
+                />
+                <img
+                  src={currentTrack.coverUrl}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full rotate-180 scale-150 object-cover opacity-40 mix-blend-screen blur-[120px] saturate-150"
+                />
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Extracted dominant color glow highlights */}
+            <div
+              className="absolute inset-0 transition-all duration-700"
+              style={{
+                background: `radial-gradient(circle at 26% 28%, ${artworkPalette.glowColor}, transparent 58%), radial-gradient(circle at 76% 72%, ${artworkPalette.secondaryGlow}, transparent 58%)`,
+              }}
+            />
+
+            {/* Balanced dark scrim for crisp readability across bright or dark covers */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(8, 5, 8, 0.42) 0%, rgba(8, 5, 8, 0.28) 42%, rgba(7, 4, 7, 0.72) 100%)',
+              }}
+            />
+          </div>
 
           {/* Top Bar */}
           <header className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-4 md:px-10 md:py-6">
@@ -101,21 +165,21 @@ export function NowPlayingOverlay({
               type="button"
               onClick={() => setNowPlayingOpen(false)}
               aria-label="Minimize Now Playing"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.05] text-[#f7cad0] transition-colors hover:bg-white/[0.1] hover:text-white sm:h-10 sm:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-black/25 text-white/85 backdrop-blur-md transition-colors hover:bg-white/[0.14] hover:text-white sm:h-10 sm:w-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <ChevronDown className="h-5 w-5" />
             </button>
 
             {/* Segmented Mode Controls */}
             <div className="flex min-w-0 items-center">
-              <div className="flex items-center rounded-full border border-white/[0.1] bg-white/[0.04] p-1">
+              <div className="flex items-center rounded-full border border-white/[0.14] bg-black/25 p-1 backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => setFocusMode('split')}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
                     focusMode === 'split'
                       ? 'bg-white text-zinc-950'
-                      : 'text-[#f4b6c2]/85 hover:text-[#f9bec7]'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
                   Studio View
@@ -126,7 +190,7 @@ export function NowPlayingOverlay({
                   className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-xs whitespace-nowrap ${
                     focusMode === 'visualizer'
                       ? 'bg-white text-zinc-950'
-                      : 'text-[#f4b6c2]/85 hover:text-[#f9bec7]'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
                   Full Visualizer
@@ -141,7 +205,7 @@ export function NowPlayingOverlay({
                 setQueueOpen(true);
               }}
               aria-label="Open queue"
-              className="flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 text-xs font-medium text-[#f7cad0] transition-colors hover:bg-white/[0.1] hover:text-white sm:h-10 sm:px-3.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/[0.14] bg-black/25 px-3 text-xs font-medium text-white/85 backdrop-blur-md transition-colors hover:bg-white/[0.14] hover:text-white sm:h-10 sm:px-3.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
               <ListMusic className="h-4 w-4" />
               <span className="hidden sm:inline">Queue</span>
@@ -151,10 +215,10 @@ export function NowPlayingOverlay({
           {/* Main Stage */}
           <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between gap-4 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:gap-6 sm:px-6 md:px-10 md:pb-10">
             {focusMode === 'visualizer' ? (
-              <div className="relative flex min-h-[200px] flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent">
+              <div className="relative flex min-h-[200px] flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-black/20 backdrop-blur-md">
                 <AudioVisualizer
                   styleMode={visualizerStyle}
-                  accentColor={currentTrack.accentColor}
+                  accentColor={artworkPalette.accentColor}
                   className="min-h-0 flex-1"
                 />
 
@@ -171,8 +235,10 @@ export function NowPlayingOverlay({
                       <p className="truncate text-xs font-semibold text-white sm:text-sm">
                         {currentTrack.title}
                       </p>
-                      <p className="truncate text-[11px] text-[#f4b6c2]/80 sm:text-xs">
-                        {currentTrack.artist} · {currentTrack.bpm} BPM · {currentTrack.musicalKey}
+                      <p className="truncate text-[11px] text-white/75 sm:text-xs">
+                        {currentTrack.sourceLabel
+                          ? `${currentTrack.artist} · ${currentTrack.genre} · ${currentTrack.sourceLabel}`
+                          : `${currentTrack.artist} · ${currentTrack.bpm} BPM · ${currentTrack.musicalKey}`}
                       </p>
                     </div>
                   </div>
@@ -186,7 +252,7 @@ export function NowPlayingOverlay({
                         className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
                           visualizerStyle === st.id
                             ? 'bg-white text-zinc-950'
-                            : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
+                            : 'text-white/75 hover:text-white'
                         }`}
                       >
                         {st.label}
@@ -196,101 +262,67 @@ export function NowPlayingOverlay({
                 </div>
               </div>
             ) : (
-              <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:items-center">
-                <div className="grid w-full grid-cols-1 items-center gap-4 py-1 sm:gap-6 lg:grid-cols-12 lg:gap-8">
-                  {/* Left: Album Artwork */}
-                  <div className="flex flex-col items-center justify-center lg:col-span-5">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={currentTrack.id}
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.25 }}
-                        className="relative aspect-square w-full max-w-[168px] overflow-hidden rounded-2xl border border-white/[0.12] shadow-2xl sm:max-w-[260px] md:max-w-[320px] lg:max-w-[400px]"
-                        style={{
-                          boxShadow: `0 28px 80px -20px ${currentTrack.glowColor}`,
-                        }}
-                      >
-                        <img
-                          src={currentTrack.coverUrl}
-                          alt={currentTrack.albumTitle}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
+              <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto overscroll-contain py-2">
+                <div className="flex w-full max-w-[380px] flex-col items-center gap-5 sm:max-w-[420px] sm:gap-6">
+                  {/* Album Thumbnail */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentTrack.id}
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.25 }}
+                      className="relative aspect-square w-full max-w-[250px] overflow-hidden rounded-2xl border border-white/[0.16] shadow-2xl sm:max-w-[340px] md:max-w-[380px]"
+                      style={{
+                        boxShadow: `0 28px 80px -16px ${artworkPalette.glowColor}`,
+                      }}
+                    >
+                      <img
+                        src={currentTrack.coverUrl}
+                        alt={currentTrack.albumTitle}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
 
-                  {/* Right: Track Metadata + Live Visualizer Panel */}
-                  <div className="flex min-w-0 flex-col justify-center gap-4 sm:gap-5 lg:col-span-7">
-                    <div className="flex items-start justify-between gap-3 sm:gap-4">
-                      <div className="min-w-0">
-                        <p className="truncate text-[11px] font-medium text-[#f4b6c2]/80 sm:text-xs">
-                          {currentTrack.albumTitle} · {currentTrack.genre} · {currentTrack.bpm} BPM
-                        </p>
-                        <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-white sm:mt-1.5 sm:text-4xl text-balance">
-                          {currentTrack.title}
-                        </h2>
-                        <p className="mt-0.5 truncate text-sm text-[#f4b6c2] sm:mt-1 sm:text-base">
-                          {currentTrack.artist}
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void toggleFavorite(currentTrack.id)}
-                          aria-label={liked ? 'Unlike track' : 'Like track'}
-                          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors sm:h-11 sm:w-11 ${
-                            liked
-                              ? 'border-[#dfff00]/45 bg-[#dfff00]/15 text-[#dfff00]'
-                              : 'border-[#dfff00]/25 bg-white/[0.04] text-[#dfff00]/80 hover:bg-[#dfff00]/12 hover:text-[#dfff00]'
-                          }`}
-                        >
-                          <Heart className={`h-4 w-4 sm:h-5 sm:w-5 ${liked ? 'fill-current' : ''}`} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onOpenAddToPlaylist(currentTrack)}
-                          aria-label="Add to playlist"
-                          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-[#f4b6c2] transition-colors hover:bg-white/[0.1] hover:text-[#f9bec7] sm:h-11 sm:w-11"
-                        >
-                          <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </button>
-                      </div>
+                  {/* Track Title, Artist & Actions */}
+                  <div className="flex w-full items-center justify-between gap-3 sm:gap-4">
+                    <div className="min-w-0 flex-1 text-left">
+                      <h2 className="font-display truncate text-xl font-bold tracking-tight text-white sm:text-2xl">
+                        {currentTrack.title}
+                      </h2>
+                      <p className="mt-0.5 truncate text-sm text-white/85 sm:text-base">
+                        {currentTrack.artist}
+                      </p>
+                      <p className="mt-1 truncate text-[11px] font-medium text-white/60 sm:text-xs">
+                        {currentTrack.sourceLabel
+                          ? `${currentTrack.albumTitle} · ${currentTrack.genre} · ${currentTrack.sourceLabel}`
+                          : `${currentTrack.albumTitle} · ${currentTrack.genre}`}
+                      </p>
                     </div>
 
-                    {/* Interactive Audio Visualizer Window */}
-                    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-transparent">
-                      <WaterRippleSurface accentColor={currentTrack.accentColor} />
-                      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2 sm:px-4 sm:py-2.5">
-                        <span className="text-[11px] font-medium text-[#f4b6c2]/80 sm:text-xs">
-                          Live Frequency Spectrum
-                        </span>
-                        <div className="flex flex-wrap items-center gap-1">
-                          {VISUALIZER_STYLES.map((st) => (
-                            <button
-                              key={st.id}
-                              type="button"
-                              onClick={() => void setVisualizerStyle(st.id)}
-                              className={`rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs whitespace-nowrap ${
-                                visualizerStyle === st.id
-                                  ? 'bg-white/[0.14] text-white'
-                                  : 'text-[#f4b6c2]/65 hover:text-[#f7cad0]'
-                              }`}
-                            >
-                              {st.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="h-32 sm:h-44 md:h-48">
-                        <AudioVisualizer
-                          styleMode={visualizerStyle}
-                          accentColor={currentTrack.accentColor}
-                        />
-                      </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void toggleFavorite(currentTrack.id)}
+                        aria-label={liked ? 'Unlike track' : 'Like track'}
+                        className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors sm:h-11 sm:w-11 ${
+                          liked
+                            ? 'border-[#dfff00]/45 bg-[#dfff00]/15 text-[#dfff00]'
+                            : 'border-white/20 bg-white/[0.06] text-white/80 hover:bg-white/[0.14] hover:text-white'
+                        }`}
+                      >
+                        <Heart className={`h-4 w-4 sm:h-5 sm:w-5 ${liked ? 'fill-current' : ''}`} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAddToPlaylist(currentTrack)}
+                        aria-label="Add to playlist"
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white/85 transition-colors hover:bg-white/[0.14] hover:text-white sm:h-11 sm:w-11"
+                      >
+                        <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -312,12 +344,12 @@ export function NowPlayingOverlay({
                   tabIndex={0}
                   className="group relative flex h-5 cursor-pointer items-center"
                 >
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.14]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.16]">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-colors duration-500"
                       style={{
                         width: `${progressPct}%`,
-                        backgroundColor: currentTrack.accentColor,
+                        backgroundColor: artworkPalette.accentColor,
                       }}
                     />
                   </div>
@@ -326,7 +358,7 @@ export function NowPlayingOverlay({
                     style={{ left: `${progressPct}%` }}
                   />
                 </div>
-                <div className="flex justify-between font-mono-tabular text-[11px] text-[#f4b6c2]/80 sm:text-xs">
+                <div className="flex justify-between font-mono-tabular text-[11px] text-white/75 sm:text-xs">
                   <span>{formatTime(currentTime)}</span>
                   <span>{formatTime(duration)}</span>
                 </div>
@@ -367,10 +399,10 @@ export function NowPlayingOverlay({
                     className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
                       shuffle
                         ? 'bg-white/[0.1]'
-                        : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
+                        : 'text-white/75 hover:text-white'
                     }`}
                     style={
-                      shuffle ? { color: currentTrack.accentColor } : undefined
+                      shuffle ? { color: artworkPalette.accentColor } : undefined
                     }
                   >
                     <Shuffle className="h-4 w-4" />
@@ -380,7 +412,7 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={previousTrack}
                     aria-label="Previous track"
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-[#f7cad0] transition-colors hover:bg-white/[0.08] hover:text-white sm:h-11 sm:w-11"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/[0.1] hover:text-white sm:h-11 sm:w-11"
                   >
                     <SkipBack className="h-5 w-5 fill-current" />
                   </button>
@@ -389,7 +421,10 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={() => void togglePlayPause()}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f4b6c2] text-zinc-950 shadow-xl transition-transform hover:scale-105 active:scale-95 sm:h-14 sm:w-14"
+                    className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-zinc-950 shadow-xl transition-transform hover:scale-105 active:scale-95 sm:h-14 sm:w-14"
+                    style={{
+                      boxShadow: `0 12px 32px -6px ${artworkPalette.glowColor}`,
+                    }}
                   >
                     {isBuffering ? (
                       <span className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
@@ -404,7 +439,7 @@ export function NowPlayingOverlay({
                     type="button"
                     onClick={nextTrack}
                     aria-label="Next track"
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-[#f7cad0] transition-colors hover:bg-white/[0.08] hover:text-white sm:h-11 sm:w-11"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/[0.1] hover:text-white sm:h-11 sm:w-11"
                   >
                     <SkipForward className="h-5 w-5 fill-current" />
                   </button>
@@ -416,11 +451,11 @@ export function NowPlayingOverlay({
                     className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
                       repeatMode !== 'off'
                         ? 'bg-white/[0.1]'
-                        : 'text-[#f4b6c2]/80 hover:text-[#f9bec7]'
+                        : 'text-white/75 hover:text-white'
                     }`}
                     style={
                       repeatMode !== 'off'
-                        ? { color: currentTrack.accentColor }
+                        ? { color: artworkPalette.accentColor }
                         : undefined
                     }
                   >

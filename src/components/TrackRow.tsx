@@ -106,6 +106,12 @@ export const TrackRow = memo(function TrackRow({
           </p>
           <p className="mt-0.5 truncate text-xs text-[#f4b6c2]/80">
             {track.artist}
+            {track.sourceLabel ? (
+              <span className="text-[#f4b6c2]/55 md:hidden">
+                {' '}
+                · {track.sourceLabel}
+              </span>
+            ) : null}
           </p>
         </div>
       </button>
@@ -118,6 +124,16 @@ export const TrackRow = memo(function TrackRow({
             ·
           </span>
           <span className="shrink-0 text-[#f4b6c2]/65">{track.genre}</span>
+          {track.sourceLabel ? (
+            <>
+              <span aria-hidden="true" className="text-[#f4b6c2]/40">
+                ·
+              </span>
+              <span className="shrink-0 text-[#f4b6c2]/55">
+                {track.sourceLabel}
+              </span>
+            </>
+          ) : null}
         </div>
       )}
 

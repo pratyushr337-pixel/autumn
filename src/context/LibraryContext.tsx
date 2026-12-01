@@ -6,7 +6,12 @@ import React, {
   useState,
 } from 'react';
 import { useAuth } from './AuthContext';
-import { TRACKS } from '../data/catalog';
+import {
+  getTrackById,
+  isValidTrackId,
+  registerOnlineTracks,
+  type Track,
+} from '../data/catalog';
 
 export type VisualizerStyle = 'bars' | 'radial' | 'wave' | 'particles';
 
@@ -25,6 +30,7 @@ interface LibraryContextValue {
   playlists: UserPlaylist[];
   recentTrackIds: string[];
   visualizerStyle: VisualizerStyle;
+  catalogVersion: number;
   libraryLoading: boolean;
   libraryError: string | null;
   isFavorite: (trackId: string) => boolean;
@@ -58,10 +64,10 @@ const STORAGE_KEYS = {
 const DEFAULT_GUEST_PLAYLISTS: UserPlaylist[] = [
   {
     id: 1001,
-    name: 'Midnight Studio',
-    description: 'Warm analog synth pads and smoked-glass textures.',
+    name: 'My Favorites Mix',
+    description: 'Save your favorite online tracks here.',
     accentColor: '#f4b6c2',
-    trackIds: ['amber-rain', 'tungsten-grooves', 'midnight-harbor'],
+    trackIds: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
@@ -77,24 +83,38 @@ function readLocalJson<T>(key: string, fallback: T): T {
   }
 }
 
+function readValidIds(key: string): string[] {
+  const raw = readLocalJson<string[]>(key, []);
+  return Array.isArray(raw) ? raw.filter((id) => isValidTrackId(id)) : [];
+}
+
+function readValidPlaylists(): UserPlaylist[] {
+  const raw = readLocalJson<UserPlaylist[]>(
+    STORAGE_KEYS.playlists,
+    DEFAULT_GUEST_PLAYLISTS
+  );
+  if (!Array.isArray(raw)) return DEFAULT_GUEST_PLAYLISTS;
+  return raw.map((pl) => ({
+    ...pl,
+    trackIds: Array.isArray(pl.trackIds)
+      ? pl.trackIds.filter((id) => isValidTrackId(id))
+      : [],
+  }));
+}
+
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const { user, authReady, getIdToken } = useAuth();
 
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
-    readLocalJson<string[]>(STORAGE_KEYS.favorites, ['amber-rain', 'lunar-surface'])
+    readValidIds(STORAGE_KEYS.favorites)
   );
   const [playlists, setPlaylists] = useState<UserPlaylist[]>(() =>
-    readLocalJson<UserPlaylist[]>(STORAGE_KEYS.playlists, DEFAULT_GUEST_PLAYLISTS)
+    readValidPlaylists()
   );
   const [recentTrackIds, setRecentTrackIds] = useState<string[]>(() =>
-    readLocalJson<string[]>(STORAGE_KEYS.recent, [
-      'amber-rain',
-      'copper-horizon',
-      'lunar-surface',
-      'felt-courtyard',
-    ])
+    readValidIds(STORAGE_KEYS.recent)
   );
   const [visualizerStyle, setVisualizerStyleState] = useState<VisualizerStyle>(() => {
     const saved = readLocalJson<string>(STORAGE_KEYS.visualizer, 'bars');
@@ -103,8 +123,36 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       : 'bars';
   });
 
+  const [catalogVersion, setCatalogVersion] = useState(0);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [libraryError, setLibraryError] = useState<string | null>(null);
+
+  // Hydrate missing online tracks referenced by favorites, playlists, or recent plays
+  useEffect(() => {
+    const allIds = new Set<string>([
+      ...favoriteIds,
+      ...recentTrackIds,
+      ...playlists.flatMap((pl) => pl.trackIds),
+    ]);
+    const missing = Array.from(allIds).filter(
+      (id) => isValidTrackId(id) && !getTrackById(id)
+    );
+    if (missing.length === 0) return;
+
+    let cancelled = false;
+    fetch(`/api/music/lookup?ids=${encodeURIComponent(missing.slice(0, 25).join(','))}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { tracks?: Track[] } | null) => {
+        if (cancelled || !data?.tracks?.length) return;
+        registerOnlineTracks(data.tracks);
+        setCatalogVersion((v) => v + 1);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [favoriteIds, playlists, recentTrackIds]);
 
   // Sync guest state to localStorage when unauthenticated
   useEffect(() => {
@@ -133,20 +181,9 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!authReady) return;
     if (!user) {
-      setFavoriteIds(
-        readLocalJson<string[]>(STORAGE_KEYS.favorites, ['amber-rain', 'lunar-surface'])
-      );
-      setPlaylists(
-        readLocalJson<UserPlaylist[]>(STORAGE_KEYS.playlists, DEFAULT_GUEST_PLAYLISTS)
-      );
-      setRecentTrackIds(
-        readLocalJson<string[]>(STORAGE_KEYS.recent, [
-          'amber-rain',
-          'copper-horizon',
-          'lunar-surface',
-          'felt-courtyard',
-        ])
-      );
+      setFavoriteIds(readValidIds(STORAGE_KEYS.favorites));
+      setPlaylists(readValidPlaylists());
+      setRecentTrackIds(readValidIds(STORAGE_KEYS.recent));
       return;
     }
 
@@ -158,8 +195,8 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         const token = await getIdToken();
         if (!token) return;
 
-        const guestFavs = readLocalJson<string[]>(STORAGE_KEYS.favorites, []);
-        const guestRecent = readLocalJson<string[]>(STORAGE_KEYS.recent, []);
+        const guestFavs = readValidIds(STORAGE_KEYS.favorites);
+        const guestRecent = readValidIds(STORAGE_KEYS.recent);
 
         const res = await fetch('/api/sync', {
           method: 'POST',
@@ -180,9 +217,26 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         if (cancelled) return;
 
-        setFavoriteIds(data.favoriteIds ?? []);
-        setPlaylists(data.playlists ?? []);
-        setRecentTrackIds(data.recentTrackIds ?? []);
+        setFavoriteIds(
+          Array.isArray(data.favoriteIds)
+            ? data.favoriteIds.filter((id: string) => isValidTrackId(id))
+            : []
+        );
+        setPlaylists(
+          Array.isArray(data.playlists)
+            ? data.playlists.map((pl: UserPlaylist) => ({
+                ...pl,
+                trackIds: Array.isArray(pl.trackIds)
+                  ? pl.trackIds.filter((id: string) => isValidTrackId(id))
+                  : [],
+              }))
+            : []
+        );
+        setRecentTrackIds(
+          Array.isArray(data.recentTrackIds)
+            ? data.recentTrackIds.filter((id: string) => isValidTrackId(id))
+            : []
+        );
         if (
           data.user?.visualizerStyle &&
           ['bars', 'radial', 'wave', 'particles'].includes(data.user.visualizerStyle)
@@ -212,6 +266,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
   const toggleFavorite = useCallback(
     async (trackId: string) => {
+      if (!isValidTrackId(trackId)) return;
       const wasLiked = favoriteIds.includes(trackId);
       setFavoriteIds((prev) =>
         wasLiked ? prev.filter((id) => id !== trackId) : [trackId, ...prev]
@@ -367,7 +422,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
   const addTrackToPlaylist = useCallback(
     async (playlistId: number, trackId: string) => {
-      if (!TRACKS.some((t) => t.id === trackId)) return;
+      if (!isValidTrackId(trackId)) return;
 
       const snapshot = playlists;
       setPlaylists((prev) =>
@@ -448,6 +503,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
   const recordPlay = useCallback(
     async (trackId: string) => {
+      if (!isValidTrackId(trackId)) return;
       setRecentTrackIds((prev) => [
         trackId,
         ...prev.filter((id) => id !== trackId),
@@ -503,6 +559,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         playlists,
         recentTrackIds,
         visualizerStyle,
+        catalogVersion,
         libraryLoading,
         libraryError,
         isFavorite,

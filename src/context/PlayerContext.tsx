@@ -7,8 +7,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { TRACKS, getTrackById, type Track } from '../data/catalog';
-import { getOrCreateClientTrackUrl } from '../audio/wavSynth';
+import {
+  EMPTY_PLACEHOLDER_TRACK,
+  getTrackById,
+  registerOnlineTracks,
+  type Track,
+} from '../data/catalog';
 import { useLibrary } from './LibraryContext';
 
 export type RepeatMode = 'off' | 'all' | 'one';
@@ -53,19 +57,19 @@ interface PlayerTimeValue {
 const PlayerContext = createContext<PlayerContextValue | null>(null);
 const PlayerTimeContext = createContext<PlayerTimeValue>({
   currentTime: 0,
-  duration: TRACKS[0].duration,
+  duration: 0,
 });
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const { recordPlay } = useLibrary();
 
-  const [queue, setQueue] = useState<Track[]>(TRACKS);
-  const [currentTrack, setCurrentTrack] = useState<Track>(TRACKS[0]);
+  const [queue, setQueue] = useState<Track[]>([]);
+  const [currentTrack, setCurrentTrack] = useState<Track>(EMPTY_PLACEHOLDER_TRACK);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(TRACKS[0].duration);
+  const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(0.8);
   const [isMuted, setIsMuted] = useState(false);
   const [shuffle, setShuffle] = useState(false);
@@ -80,7 +84,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const recordedTrackRef = useRef<string | null>(null);
   const playRequestIdRef = useRef(0);
-  const audioBackendAvailableRef = useRef<boolean | null>(null);
 
   // Refs for latest state inside event listeners
   const queueRef = useRef(queue);
@@ -128,34 +131,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const resolveAudioSrc = useCallback(async (trackId: string): Promise<string> => {
-    const apiSrc = `/api/audio/${encodeURIComponent(trackId)}`;
-
-    if (audioBackendAvailableRef.current === true) {
-      return apiSrc;
+  const resolveAudioSrc = useCallback(async (track: Track): Promise<string | null> => {
+    if (
+      track.audioUrl &&
+      (track.audioUrl.startsWith('/api/') || track.audioUrl.startsWith('https://'))
+    ) {
+      return track.audioUrl;
     }
-
-    if (audioBackendAvailableRef.current === null) {
-      try {
-        const res = await fetch(apiSrc, { method: 'HEAD' });
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('audio')) {
-          audioBackendAvailableRef.current = true;
-          return apiSrc;
-        }
-      } catch {
-        // Fallback to local client synthesis
-      }
-      audioBackendAvailableRef.current = false;
-    }
-
-    return getOrCreateClientTrackUrl(trackId) ?? apiSrc;
+    return null;
   }, []);
 
   const loadAndPlay = useCallback(
     async (track: Track) => {
       const audioEl = audioRef.current;
-      if (!audioEl) return;
+      if (!audioEl || track.id === '__loading__') return;
 
       const reqId = ++playRequestIdRef.current;
       setAudioError(null);
@@ -167,8 +156,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         await ensureAudioGraph();
         if (reqId !== playRequestIdRef.current) return;
 
-        const targetSrc = await resolveAudioSrc(track.id);
+        const targetSrc = await resolveAudioSrc(track);
         if (reqId !== playRequestIdRef.current) return;
+        if (!targetSrc) {
+          setIsPlaying(false);
+          setIsBuffering(false);
+          setAudioError('Online audio stream unavailable for this track.');
+          return;
+        }
 
         if (audioEl.src !== targetSrc && !audioEl.src.endsWith(targetSrc)) {
           if (!audioEl.paused) {
@@ -397,9 +392,38 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const retryPlayback = useCallback(() => {
-    const fresh = getTrackById(currentTrackRef.current.id) ?? TRACKS[0];
-    void loadAndPlay(fresh);
+    const fresh =
+      getTrackById(currentTrackRef.current.id) ??
+      currentTrackRef.current;
+    if (fresh.id !== '__loading__') {
+      void loadAndPlay(fresh);
+    }
   }, [loadAndPlay]);
+
+  // Seed initial player queue with live trending online songs when ready
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/music/trending?limit=15')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { tracks?: Track[] } | null) => {
+        if (cancelled) return;
+        const tracks = Array.isArray(data?.tracks) ? data.tracks : [];
+        if (tracks.length === 0) return;
+        registerOnlineTracks(tracks);
+        setQueue((prev) => (prev.length === 0 ? tracks : prev));
+        setCurrentTrack((prev) => {
+          if (prev.id === '__loading__') {
+            setDuration(tracks[0].duration);
+            return tracks[0];
+          }
+          return prev;
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Initialize hidden <audio> element once
   useEffect(() => {

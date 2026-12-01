@@ -29,6 +29,9 @@ function writeAscii(view: DataView, offset: number, text: string) {
 
 export function renderTrackWavBytes(track: Track): Uint8Array {
   const { duration, synthProfile } = track;
+  if (!synthProfile) {
+    return new Uint8Array(44);
+  }
   const totalSamples = Math.floor(duration * SYNTH_SAMPLE_RATE);
   const channels = 2;
   const bytesPerSample = 2;
@@ -254,7 +257,7 @@ export function getOrCreateClientTrackUrl(trackId: string): string | null {
   if (existing) return existing;
 
   const track = getTrackById(trackId);
-  if (!track) return null;
+  if (!track || !track.synthProfile) return null;
 
   const bytes = renderTrackWavBytes(track);
   const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'audio/wav' });

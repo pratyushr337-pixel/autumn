@@ -10,7 +10,7 @@ export function synthesizeTrackWav(trackId: string): Buffer | null {
   }
 
   const track = getTrackById(trackId);
-  if (!track) {
+  if (!track || !track.synthProfile) {
     return null;
   }
 
