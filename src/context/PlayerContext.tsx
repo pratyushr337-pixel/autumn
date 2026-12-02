@@ -14,6 +14,7 @@ import {
 } from '../data/catalog';
 import {
   fetchTrendingTracks,
+  getCachedFallbackStreamUrl,
   resolveFallbackStreamUrl,
 } from '../services/onlineMusic';
 import { useLibrary } from './LibraryContext';
@@ -136,6 +137,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resolveAudioSrc = useCallback(async (track: Track): Promise<string | null> => {
+    const cachedDirect = getCachedFallbackStreamUrl(track.id);
+    if (cachedDirect) {
+      return cachedDirect;
+    }
     if (
       track.audioUrl &&
       (track.audioUrl.startsWith('/api/') || track.audioUrl.startsWith('https://'))

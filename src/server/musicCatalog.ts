@@ -465,9 +465,10 @@ export async function searchOnlineTracks(rawQuery: string): Promise<{
 
   const payload = { audius, itunes, tracks };
   if (tracks.length > 0) {
+    const ttlMs = itunes.length > 0 ? 3 * 60 * 1000 : 30 * 1000;
     searchCache.set(cacheKey, {
       value: payload,
-      expiresAt: Date.now() + 3 * 60 * 1000,
+      expiresAt: Date.now() + ttlMs,
     });
     pruneCache(searchCache, 50);
   }

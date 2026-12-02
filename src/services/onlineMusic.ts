@@ -80,6 +80,8 @@ function sanitizeHttpsUrl(raw: unknown): string | null {
   return null;
 }
 
+const resolvedStreamCache = new Map<string, string>();
+
 async function fetchJsonSafe<T>(
   url: string,
   signal?: AbortSignal,
@@ -92,16 +94,22 @@ async function fetchJsonSafe<T>(
 
   try {
     const res = await fetch(url, {
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json, text/javascript, */*;q=0.8' },
       signal: controller.signal,
     });
     if (!res.ok) return null;
-    const contentType = res.headers.get('content-type') || '';
-    if (!contentType.toLowerCase().includes('json')) {
-      // Guards against SPA index.html fallbacks returning 200 text/html on static deploys
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    // Guards against SPA index.html fallbacks returning 200 text/html on static deploys,
+    // while allowing iTunes API's "text/javascript; charset=utf-8" responses.
+    if (contentType.includes('text/html') || contentType.includes('application/xhtml')) {
       return null;
     }
-    return (await res.json()) as T;
+    const text = await res.text();
+    const trimmed = text.trimStart();
+    if (!trimmed || trimmed.startsWith('<')) {
+      return null;
+    }
+    return JSON.parse(trimmed) as T;
   } catch {
     return null;
   } finally {
@@ -399,38 +407,31 @@ export async function searchTracksOnline(
     tracks?: Track[];
   }>(`/api/music/search?q=${encodeURIComponent(cleanQuery)}`, signal);
 
-  const serverAudius = Array.isArray(serverData?.audius)
-    ? serverData.audius
-    : [];
-  const serverItunes = Array.isArray(serverData?.itunes)
-    ? serverData.itunes
-    : [];
-  const serverCombined = Array.isArray(serverData?.tracks)
-    ? serverData.tracks
-    : [...serverItunes, ...serverAudius];
-
-  if (serverCombined.length > 0) {
-    registerOnlineTracks(serverCombined);
-    return {
-      audius: serverAudius,
-      itunes: serverItunes,
-      tracks: serverCombined,
-    };
-  }
+  let audius = Array.isArray(serverData?.audius) ? serverData.audius : [];
+  let itunes = Array.isArray(serverData?.itunes) ? serverData.itunes : [];
 
   if (signal?.aborted) {
     return { audius: [], itunes: [], tracks: [] };
   }
 
-  const [directAudius, directItunes] = await Promise.all([
-    fetchDirectAudiusSearch(cleanQuery, signal),
-    fetchDirectItunesSearch(cleanQuery, 12, signal),
+  // If either provider came back empty (e.g., static deploy HTML fallback or cloud IP throttling on iTunes),
+  // fetch the missing provider directly from the browser via CORS.
+  const [fallbackAudius, fallbackItunes] = await Promise.all([
+    audius.length === 0
+      ? fetchDirectAudiusSearch(cleanQuery, signal)
+      : Promise.resolve(audius),
+    itunes.length === 0
+      ? fetchDirectItunesSearch(cleanQuery, 12, signal)
+      : Promise.resolve(itunes),
   ]);
-  const combined = [...directItunes, ...directAudius];
+
+  audius = fallbackAudius;
+  itunes = fallbackItunes;
+  const combined = [...itunes, ...audius];
   if (combined.length > 0) {
     registerOnlineTracks(combined);
   }
-  return { audius: directAudius, itunes: directItunes, tracks: combined };
+  return { audius, itunes, tracks: combined };
 }
 
 export async function lookupTracksOnline(
@@ -444,19 +445,24 @@ export async function lookupTracksOnline(
     `/api/music/lookup?ids=${encodeURIComponent(uniqueIds.join(','))}`,
     signal
   );
-  if (Array.isArray(serverData?.tracks) && serverData.tracks.length > 0) {
-    registerOnlineTracks(serverData.tracks);
-    return serverData.tracks;
+  const resolved: Track[] = Array.isArray(serverData?.tracks)
+    ? [...serverData.tracks]
+    : [];
+
+  if (signal?.aborted) return resolved;
+
+  const resolvedIds = new Set(resolved.map((t) => t.id));
+  const remaining = uniqueIds.filter((id) => !resolvedIds.has(id));
+  if (remaining.length === 0) {
+    if (resolved.length > 0) registerOnlineTracks(resolved);
+    return resolved;
   }
 
-  if (signal?.aborted) return [];
-
-  const resolved: Track[] = [];
-  const itunesIds = uniqueIds
+  const itunesIds = remaining
     .filter((id) => id.startsWith('itunes:'))
     .map((id) => id.slice('itunes:'.length))
     .filter((id) => ITUNES_RAW_ID_RE.test(id));
-  const audiusIds = uniqueIds
+  const audiusIds = remaining
     .filter((id) => id.startsWith('audius:'))
     .map((id) => id.slice('audius:'.length))
     .filter((id) => AUDIUS_RAW_ID_RE.test(id))
@@ -503,15 +509,24 @@ export async function lookupTracksOnline(
   return resolved;
 }
 
+export function getCachedFallbackStreamUrl(trackId: string): string | null {
+  return resolvedStreamCache.get(trackId) ?? null;
+}
+
 export async function resolveFallbackStreamUrl(
   track: Track
 ): Promise<string | null> {
+  const existing = resolvedStreamCache.get(track.id);
+  if (existing) return existing;
+
   if (track.id.startsWith('audius:')) {
     const rawId = track.id.slice('audius:'.length);
     if (!AUDIUS_RAW_ID_RE.test(rawId)) return null;
     const bases = await getAudiusApiBases();
     const base = bases[0] || AUDIUS_API_BASE;
-    return `${base}/tracks/${encodeURIComponent(rawId)}/stream?app_name=${AUDIUS_APP_NAME}`;
+    const url = `${base}/tracks/${encodeURIComponent(rawId)}/stream?app_name=${AUDIUS_APP_NAME}`;
+    resolvedStreamCache.set(track.id, url);
+    return url;
   }
 
   if (track.id.startsWith('itunes:')) {
@@ -521,6 +536,9 @@ export async function resolveFallbackStreamUrl(
       `${ITUNES_API_BASE}/lookup?id=${encodeURIComponent(rawId)}`
     );
     const preview = sanitizeHttpsUrl(data?.results?.[0]?.previewUrl);
+    if (preview) {
+      resolvedStreamCache.set(track.id, preview);
+    }
     return preview;
   }
 
